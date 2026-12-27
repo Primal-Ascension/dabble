@@ -1,0 +1,482 @@
+/* Components. Every colour that is not grey arrives through --c or --light. */
+
+/* ---- Wet paint: the one glossy material. Set --c (paint) and --on (text). ---- */
+.wet {
+  color: var(--on, #fff);
+  background-color: var(--c, var(--light));
+  background-image:
+    radial-gradient(70% 30% at 50% 7%, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.16) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 -4px 8px -2px rgba(0, 0, 0, 0.28);
+}
+
+/* ---- Glass ---- */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  box-shadow: var(--rim), var(--lift-2);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--glass-solid); }
+}
+
+/* ---- Icons ---- */
+.icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon .solid { fill: currentColor; stroke: none; }
+
+/* ---- Buttons: s 44, m 52, l 66 ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: var(--r-full);
+  font-size: var(--t-m);
+  font-weight: var(--w-strong);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--room-3);
+  box-shadow: var(--rim);
+  transition: transform var(--d-move) var(--spring), background-color var(--d-quick), opacity var(--d-quick);
+}
+/* .is-pressed and .is-focus only serve dev/components.html, which shows every state at once. */
+.btn:active, .icon-btn:active, .btn.is-pressed, .icon-btn.is-pressed { transform: scale(0.94); transition-duration: var(--d-press); }
+.btn-s { min-height: 44px; padding: 0 17px; font-size: var(--t-s); gap: 8px; }
+.btn-s .icon { width: 20px; height: 20px; }
+.btn-l { min-height: 66px; padding: 0 30px 0 26px; font-size: 20px; gap: 13px; }
+.btn-l .icon { width: 28px; height: 28px; }
+.btn-paint {
+  --c: var(--light);
+  color: var(--on-light);
+  background-color: var(--c);
+  background-image:
+    radial-gradient(60% 34% at 50% 4%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.1) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 -5px 10px -3px rgba(0, 0, 0, 0.26), 0 14px 38px -10px rgba(var(--light-rgb), 0.65);
+}
+.btn-danger { color: #2b0505; background: var(--danger); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.btn-quiet { background: transparent; box-shadow: none; color: var(--ink-2); }
+.btn:disabled, .btn[aria-disabled="true"], .icon-btn:disabled, .icon-btn[aria-disabled="true"] { opacity: 0.45; }
+.btn-block { width: 100%; }
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: var(--r-full);
+  color: var(--ink);
+  transition: transform var(--d-move) var(--spring), background-color var(--d-quick), color var(--d-quick);
+}
+.icon-btn:active, .icon-btn.is-pressed { background: rgba(255, 255, 255, 0.12); }
+.icon-btn[aria-pressed="true"] { background: var(--ink); color: var(--room-1); }
+.icon-btn .badge { position: absolute; }
+
+/* ---- Card ---- */
+.card { padding: var(--s5); border-radius: var(--r-l); background: var(--room-2); box-shadow: var(--rim); }
+
+/* ---- Picture: bright art on the wall, throwing a little of its light on it ---- */
+.art { display: block; background-size: cover; background-position: center; background-repeat: no-repeat; background-color: var(--paper); border-radius: var(--r-paper); }
+.framed { padding: 9px; background: linear-gradient(180deg, #fffefb, #ece8de); border-radius: var(--r-paper); }
+.framed .art { border-radius: 1px; box-shadow: 0 0 0 1px rgba(23, 27, 38, 0.18); }
+
+/* ---- Paint line: progress drawn in the colours already on the paper.
+        JS sets --mix (a hard-stop gradient of painted colours) and --p (0 to 1). ---- */
+.paintline { position: relative; height: 10px; border-radius: var(--r-full); background: rgba(200, 214, 245, 0.16); overflow: hidden; }
+.paintline > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--p, 0) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 55%), var(--mix, var(--light));
+  transition: width var(--d-move) var(--out);
+}
+.paintline-l { height: 18px; }
+
+/* ---- Progress ring: --p 0 to 1, --ring colour ---- */
+.ring { transform: rotate(-90deg); fill: none; stroke-width: 5; stroke-linecap: round; width: 44px; height: 44px; }
+.ring .track { stroke: rgba(200, 214, 245, 0.18); }
+.ring .val { stroke: var(--ring, var(--ink)); stroke-dasharray: calc(var(--p, 0) * 100) 200; transition: stroke-dasharray var(--d-move) var(--out); }
+.ring.is-zero .val { opacity: 0; } /* a round cap would leave a dot */
+
+/* ---- Palette swatch ----
+   --c paint, --on number colour, --ring paint lightened until it reads on the tray, --p share painted. */
+.swatch {
+  position: relative;
+  flex: none;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 5px;
+  width: 62px;
+  height: 84px;
+  pointer-events: auto;
+  transition: transform var(--d-move) var(--spring), width var(--d-move) var(--out);
+}
+.swatch-pot { position: relative; width: 54px; height: 54px; display: grid; place-items: center; transition: transform var(--d-move) var(--spring); }
+.swatch .ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.swatch-blob {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: var(--w-heavy);
+  letter-spacing: -0.02em;
+}
+.swatch-count { font-size: var(--t-xs); line-height: 18px; font-weight: 600; color: var(--ink-2); }
+.swatch:active .swatch-pot { transform: scale(0.9); transition-duration: var(--d-press); }
+
+.swatch.is-selected { width: 92px; z-index: 1; }
+.swatch.is-selected .swatch-pot { transform: translateY(-13px) scale(1.42); }
+.swatch.is-selected .swatch-blob { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), inset 0 -4px 8px -2px rgba(0, 0, 0, 0.28), 0 6px 20px rgba(var(--light-rgb), 0.55); }
+.swatch.is-selected .swatch-count { color: var(--ink); font-weight: var(--w-strong); }
+
+/* Finished colours step back: small, no ring, a tick. Still 44 px to touch. */
+.swatch.is-finished { width: 46px; }
+.swatch.is-finished .ring { display: none; }
+.swatch.is-finished .swatch-blob { width: 30px; height: 30px; }
+.swatch.is-finished .icon { width: 18px; height: 18px; stroke-width: 3.2; }
+/* A paint too close to the paper or the tray gets a light edge, or it would not look like paint. */
+.swatch.has-rim .swatch-blob { box-shadow: inset 0 0 0 1.5px var(--paint-rim), inset 0 -4px 8px -2px rgba(0, 0, 0, 0.28); }
+/* A dot says: this colour has pieces in what you see now. */
+.swatch-dot { position: absolute; top: 2px; right: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--ink); border: 3px solid var(--glass-solid); opacity: 0; transform: scale(0.2); transition: transform var(--d-move) var(--spring), opacity var(--d-quick); }
+.swatch[data-in-view="true"] .swatch-dot { opacity: 1; transform: none; }
+.swatch.is-finished .swatch-dot { opacity: 0; }
+.swatch-count { min-height: 18px; } /* the figure below is always pieces left, so a finished colour shows none */
+
+/* ---- Top bar: three glass islands, so the wall and paper show between them ---- */
+.topbar {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--safe-t) + 14px);
+  left: var(--pad-l);
+  right: var(--pad-r);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--s3);
+  pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+.island { display: flex; align-items: center; height: 56px; padding: 4px; border-radius: var(--r-full); }
+.topbar > :first-child { justify-self: start; }
+.topbar > :last-child { justify-self: end; }
+.island-title { padding: 0 20px 0 6px; line-height: 1.2; }
+.island-title b { display: block; font-size: var(--t-m); font-weight: var(--w-strong); }
+.island-title span { font-size: var(--t-xs); color: var(--ink-2); }
+.island-progress { gap: 14px; padding: 0 22px; }
+.island-progress b { font-size: var(--t-l); font-weight: var(--w-heavy); }
+.island-progress .paintline { width: 248px; }
+.island-progress span { font-size: var(--t-s); color: var(--ink-2); }
+
+/* ---- Bottom palette bar ----
+   The scroller is taller than the tray so the held colour can rise out of it.
+   It ignores touches itself; swatches take them, so the overhang never blocks painting. */
+.palettebar { position: absolute; z-index: 3; left: var(--pad-l); right: var(--pad-r); bottom: calc(var(--safe-b) + 14px); height: 96px; border-radius: 30px; }
+.palettebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(180px 90px at var(--light-x, 50%) 0, rgba(var(--light-rgb), 0.34), rgba(var(--light-rgb), 0));
+  pointer-events: none;
+}
+.palette-scroll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 126px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 20px 7px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: 0 0 30px 30px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34px, #000 calc(100% - 54px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 34px, #000 calc(100% - 54px), transparent 100%);
+}
+.palette-scroll::-webkit-scrollbar { display: none; }
+
+/* ---- Level card: a window cut into the same picture, taller as it gets harder ----
+   Each level sets --c, --c-rgb, --c-hi, --on, --win (window height) and --heat (0 to 1). */
+.lv-easy   { --c: var(--easy);   --c-rgb: var(--easy-rgb);   --c-hi: var(--easy-hi);   --on: var(--easy-on);   --win: min(132px, 15.8dvh); --heat: 0.10; --name: 21px; --count: 34px; }
+.lv-medium { --c: var(--medium); --c-rgb: var(--medium-rgb); --c-hi: var(--medium-hi); --on: var(--medium-on); --win: min(204px, 24.4dvh); --heat: 0.18; --name: 23px; --count: 36px; }
+.lv-hard   { --c: var(--hard);   --c-rgb: var(--hard-rgb);   --c-hi: var(--hard-hi);   --on: var(--hard-on);   --win: min(292px, 35dvh); --heat: 0.30; --name: 25px; --count: 38px; }
+.lv-ultra  { --c: var(--ultra);  --c-rgb: var(--ultra-rgb);  --c-hi: var(--ultra-hi);  --on: var(--ultra-on);  --win: min(392px, 47dvh); --heat: 0.46; --name: 29px; --count: 40px; }
+.lv-insane { --c: var(--insane); --c-rgb: var(--insane-rgb); --c-hi: var(--insane-hi); --on: var(--insane-on); --win: min(526px, 63dvh); --heat: 0.70; --name: 36px; --count: 41px; }
+
+.level-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--r-l);
+  background: linear-gradient(180deg, rgba(var(--c-rgb), 0) 40%, rgba(var(--c-rgb), calc(var(--heat) * 0.42)) 100%), var(--room-2);
+  box-shadow: inset 0 0 0 1.5px rgba(var(--c-rgb), calc(0.2 + var(--heat) * 0.6));
+  transition: transform var(--d-move) var(--spring);
+}
+.levels { isolation: isolate; }
+/* The glow sits behind every card, so a hot card never tints its neighbour. */
+.level-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -70px;
+  background: radial-gradient(closest-side, rgba(var(--c-rgb), var(--heat)) 35%, rgba(var(--c-rgb), 0) 100%);
+  pointer-events: none;
+}
+.level-card:active { transform: scale(0.97); transition-duration: var(--d-press); }
+.level-window { position: relative; height: var(--win); margin: 6px 6px 0; border-radius: 20px 20px 8px 8px; overflow: hidden; }
+.level-window .art { position: absolute; inset: 0; border-radius: 0; }
+.level-body { position: relative; display: block; padding: 12px 16px 16px 18px; height: 224px; }
+.level-name { display: block; font-size: var(--name); line-height: 33px; font-weight: var(--w-heavy); letter-spacing: -0.02em; color: var(--c-hi); }
+.level-pieces { display: block; margin-top: 2px; font-size: var(--t-s); color: var(--ink-2); }
+.level-pieces b { display: block; font-size: var(--count); line-height: 38px; font-weight: var(--w-heavy); letter-spacing: -0.035em; color: var(--ink); }
+.level-tagline { display: block; margin-top: 7px; font-size: var(--t-xs); line-height: 1.3; color: var(--ink-2); }
+.level-meta { position: absolute; left: 18px; bottom: 15px; font-size: var(--t-xs); line-height: 1.4; color: var(--ink-2); }
+.level-go { position: absolute; right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+
+/* Insane is the only card that is alive: a molten rim, and paint running off the window. */
+.lv-insane.level-card { box-shadow: 0 0 0 2.5px #ff9a2a, 0 0 22px rgba(255, 110, 31, 0.65); }
+.lv-insane.level-card::before { inset: -120px; animation: ember 2.8s var(--in-out) infinite alternate; }
+.lv-insane .level-name { background: var(--molten); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lv-insane .level-go { background-image: radial-gradient(70% 30% at 50% 7%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0)), var(--molten); }
+.level-drip { position: absolute; left: 6px; right: 6px; bottom: 154px; width: calc(100% - 12px); height: 78px; pointer-events: none; }
+@keyframes ember { from { opacity: 0.72; } }
+
+/* A word hung on the card: "Last time", "Try this one". */
+.level-tag { position: absolute; z-index: 1; left: 14px; top: 14px; padding: 5px 11px; border-radius: var(--r-full); font-size: var(--t-xs); font-weight: var(--w-strong); color: var(--paper-ink); background: var(--paper); box-shadow: var(--lift-1); }
+
+/* Portrait: the cards lie down, and the window widens as the level gets harder. */
+@media (orientation: portrait) {
+  .level-card { flex-direction: row; min-height: 132px; }
+  .level-window { height: auto; margin: 6px 0 6px 6px; border-radius: 20px 8px 8px 20px; }
+  .lv-easy .level-window { width: 18%; }
+  .lv-medium .level-window { width: 25%; }
+  .lv-hard .level-window { width: 32%; }
+  .lv-ultra .level-window { width: 39%; }
+  .lv-insane .level-window { width: 46%; }
+  .level-card .level-body { flex: 1; height: auto; padding: 12px 14px 10px 18px; }
+  .level-card .level-pieces b { display: inline; margin: 0 6px; }
+  .level-card .level-tagline { max-width: 26ch; margin-top: 4px; }
+  .level-card .level-meta { left: auto; right: 74px; text-align: right; }
+  .level-drip { display: none; }
+}
+/* Split View: too narrow for two columns of facts. Colours and time stand under the line, beside the
+   arrow, and a row is as high as its words. A tag hangs on the upper edge, clear of the name. */
+@media (orientation: portrait) and (max-width: 699px) {
+  .levels { grid-auto-rows: minmax(min-content, 1fr) !important; } /* over the fixed least height a screen gives its rows */
+  .level-card .level-body { padding-top: 16px; padding-bottom: 14px; }
+  .level-card .level-meta { position: static; display: block; min-height: 44px; margin-top: 6px; padding-right: 56px; text-align: left; }
+  .level-card .level-tag { top: -8px; }
+  .level-card .level-tag + .level-tag { left: auto; right: 14px; }
+}
+/* A third of the screen: the windows give way, so that the words need fewer lines. */
+@media (orientation: portrait) and (max-width: 480px) {
+  .lv-medium .level-window { width: 21%; }
+  .lv-hard .level-window { width: 24%; }
+  .lv-ultra .level-window { width: 27%; }
+  .lv-insane .level-window { width: 30%; }
+}
+
+/* ---- Gallery tile: the picture and its facts are one button, the menu is another ---- */
+.tile-wrap { position: relative; min-width: 0; }
+.tile-more { position: absolute; right: -8px; bottom: 0; width: 44px; height: 44px; color: var(--ink-2); }
+.tile-wrap .tile-info { padding-right: 40px; }
+/* "Here": the menus swell for a moment when space is short. */
+[data-tidy="true"] .tile-more { background: var(--ink); color: var(--room-1); animation: swell 0.5s var(--spring) 4 alternate; }
+@keyframes swell { to { transform: scale(1.18); } }
+.tile { display: block; width: 100%; transition: transform var(--d-move) var(--spring); }
+.tile:active { transform: scale(0.97); transition-duration: var(--d-press); }
+/* The shape belongs to the outside, so that a framed picture hangs level with its neighbours. Without the
+   least height of 0, WebKit lets the padding of the frame make a finished one higher than its shape. */
+.tile-pic { position: relative; display: block; aspect-ratio: 3 / 2; min-height: 0; }
+/* Placed by its edges: for WebKit 100% of that height would be the whole shape, frame included. */
+.tile-pic .art { position: absolute; inset: 0; }
+.tile-pic.framed .art { inset: 9px; } /* the padding of .framed */
+.tile-pic, .sample { box-shadow: var(--lift-2); border-radius: var(--r-paper); }
+.tile-info { display: flex; align-items: center; gap: 11px; margin-top: 13px; min-height: 44px; }
+.tile-info > span { min-width: 0; line-height: 1.25; }
+.tile-info b { display: block; font-size: var(--t-m); font-weight: var(--w-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-info small { font-size: var(--t-xs); color: var(--ink-2); }
+.tile-ring { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; font-size: 13px; font-weight: var(--w-strong); }
+.tile-ring .ring { position: absolute; inset: 0; }
+.tile-ring .icon { width: 22px; height: 22px; stroke-width: 3; }
+.tile-ring.is-done { background: var(--paper); color: var(--paper-ink); border-radius: 50%; }
+
+/* ---- Sample ---- */
+.sample { position: relative; display: block; width: 100%; height: 112px; overflow: hidden; transition: transform var(--d-move) var(--spring); }
+.sample:active { transform: scale(0.96); transition-duration: var(--d-press); }
+.sample .art { position: absolute; inset: 0; }
+.sample b { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 10px; font-size: var(--t-s); font-weight: var(--w-strong); background: linear-gradient(180deg, rgba(6, 8, 12, 0), rgba(6, 8, 12, 0.86) 72%); }
+
+/* ---- Layers: everything that lies over a screen ----
+   A layer fills its host, dims what is under it and holds one panel. */
+.layer { position: absolute; inset: 0; pointer-events: auto; }
+.layer.is-leaving { pointer-events: none; }
+.layer.is-leaving .scrim { animation: fade-out 160ms ease-in forwards; }
+.layer.is-leaving > :not(.scrim) { animation: fade-out 160ms ease-in forwards; }
+.scrim { position: absolute; inset: 0; background: rgba(4, 6, 10, 0.66); animation: fade var(--d-quick) ease-out; }
+.scrim-clear { background: rgba(4, 6, 10, 0.3); }
+
+.sheet {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(560px, 100%);
+  max-height: calc(100% - var(--safe-t) - 40px);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-50%);
+  padding: 12px 24px 0;
+  border-radius: 32px 32px 0 0;
+  background: var(--room-2);
+  box-shadow: var(--rim), var(--lift-3);
+  animation: sheet-in var(--d-move) var(--out);
+}
+.sheet::before { content: ""; flex: none; display: block; width: 40px; height: 5px; margin: 0 auto 14px; border-radius: 9px; background: var(--room-4); }
+.sheet-body { min-height: 0; margin: 0 -24px; padding: 0 24px calc(var(--safe-b) + 24px); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s2); }
+.sheet-head h2 { font-size: var(--t-xl); }
+@media (orientation: portrait) { .sheet { width: 100%; } }
+
+/* A small menu that opens beside what it belongs to. JS sets left and top. */
+.menu { position: absolute; width: 292px; max-width: calc(100% - 32px); padding: 8px; border-radius: 24px; animation: menu-in var(--d-quick) var(--out); }
+.menu-item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 16px; border-radius: 16px; font-weight: 600; }
+.menu-item:active { background: rgba(255, 255, 255, 0.1); }
+.menu-item .icon { width: 22px; height: 22px; color: var(--ink-2); }
+.menu-item.is-danger, .menu-item.is-danger .icon { color: var(--danger); }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 60px; padding: 8px 0; }
+.row + .row { border-top: 1px solid var(--line); }
+.row small { display: block; margin-top: 2px; font-size: var(--t-xs); color: var(--ink-2); }
+.switch { position: relative; width: 60px; height: 44px; flex: none; }
+.switch::before { content: ""; position: absolute; inset: 5px 0; border-radius: 99px; background: var(--room-4); box-shadow: inset 0 0 0 1px var(--line-2); transition: background-color var(--d-quick); }
+.switch::after { content: ""; position: absolute; top: 8px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: var(--paper); box-shadow: var(--lift-1); transition: transform var(--d-move) var(--spring); }
+.switch[aria-checked="true"]::before { background: var(--light); }
+.switch[aria-checked="true"]::after { transform: translateX(26px); }
+
+.dialog {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(420px, calc(100% - 48px));
+  transform: translate(-50%, -50%);
+  padding: 28px;
+  border-radius: 30px;
+  background: var(--room-2);
+  box-shadow: var(--rim), var(--lift-3);
+  animation: dialog-in var(--d-move) var(--spring);
+}
+/* With a text field: high up, so that the keyboard never covers it. */
+.dialog-high { top: calc(var(--safe-t) + 60px); transform: translate(-50%, 0); animation-name: dialog-high-in; }
+.dialog h2 { font-size: 24px; line-height: 1.15; overflow-wrap: anywhere; }
+.dialog p { margin-top: 10px; color: var(--ink-2); }
+.dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+.dialog-actions .btn { padding: 8px 14px; white-space: normal; text-align: center; }
+
+.field { display: block; }
+.field span { display: block; margin: 16px 0 6px; font-size: var(--t-s); color: var(--ink-2); }
+.field input { width: 100%; min-height: 52px; padding: 0 18px; border: 0; border-radius: var(--r-m); background: var(--room-0); box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.field input:focus { outline: none; box-shadow: inset 0 0 0 2.5px var(--light); }
+
+/* ---- Toast: on Paint above the palette, the line for tips and the bottom arrow; at the top on
+   Done, whose buttons are at the bottom ---- */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-b) + 32px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(560px, calc(100% - 48px));
+  min-height: 52px;
+  padding: 10px 22px 10px 10px;
+  border-radius: 26px;
+  font-weight: 600;
+  font-size: var(--t-s);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: toast-in var(--d-move) var(--spring);
+}
+[data-screen="paint"] .toast { bottom: calc(var(--safe-b) + 240px); }
+[data-screen="done"] .toast { bottom: auto; top: calc(max(var(--safe-t), var(--below, 0px)) + 14px); animation-name: toast-in-top; }
+/* Over a sheet, a menu or a dialog a toast stands at the top: below it would lie on their buttons, and
+   a tap would only put the toast away. Not below the "Not saved" notice either: on Home that hangs in
+   the middle of the page, under the layer. */
+#toasts[data-over-layer] .toast { bottom: auto; top: calc(var(--safe-t) + 8px); animation-name: toast-in-top; }
+.dot { --on: var(--on-light); flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; }
+.dot .icon { width: 18px; height: 18px; stroke-width: 3; }
+.dot-danger { --c: var(--danger); --on: #2b0505; }
+
+/* ---- Notices, tips: one thing to know, never in the way ---- */
+/* The words wrap. When they would get less room than their basis, the buttons go to a row of their own. */
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; width: 100%; min-height: 60px; padding: 8px 10px 8px 14px; border-radius: 22px; background: var(--room-3); box-shadow: var(--rim); }
+.notice-main { flex: 1 1 170px; display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 44px; font-weight: 600; font-size: var(--t-s); line-height: 1.3; }
+.notice.unsaved > .notice-main { flex-basis: 260px; } /* a whole sentence or two, beside buttons with words */
+.notice > :not(.notice-main) { margin-left: auto; }
+button.notice-main:active { opacity: 0.7; }
+.notice-main > .icon { color: var(--light); }
+.notice-main > img, .notice-main > canvas { flex: none; width: 60px; height: 44px; object-fit: cover; border-radius: var(--r-paper); }
+.notice.is-danger { box-shadow: inset 0 0 0 1.5px rgba(var(--danger-rgb), 0.55); }
+.notice.is-danger .notice-main > .icon { color: var(--danger); }
+/* On Paint the same notice is a short glass strip in the middle. */
+.notice-strip { width: max-content; max-width: 100%; min-height: 52px; padding: 4px 20px 4px 16px; border-radius: 26px; }
+.notice-actions { flex: none; display: flex; gap: 8px; }
+.notice-strip.unsaved { padding-right: 4px; }
+.notice-line { display: block; }
+
+.tip { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; max-width: 100%; padding: 8px 22px 8px 10px; border-radius: 26px; font-weight: var(--w-strong); color: var(--paper-ink); background: var(--paper); box-shadow: var(--lift-2), 0 0 46px rgba(var(--light-rgb), 0.4); animation: rise-in var(--d-move) var(--spring); }
+
+.install { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 16px; padding: 14px 14px 14px 18px; border-radius: 22px; background: var(--room-3); box-shadow: var(--rim); }
+.install > .dot { width: 44px; height: 44px; border-radius: 13px; }
+.install > .dot .icon { width: 24px; height: 24px; stroke-width: 2.2; }
+.install-text { min-width: 0; font-size: var(--t-s); line-height: 1.35; color: var(--ink-2); }
+.install-text b { display: block; font-size: var(--t-m); color: var(--ink); }
+.install-text strong { color: var(--ink); font-weight: var(--w-strong); }
+@media (max-width: 700px) {
+  .install { grid-template-columns: auto 1fr; }
+  .install > .btn { grid-column: 2; justify-self: start; }
+}
+
+/* ---- Error and empty panels: they take the place of what is missing ---- */
+.panel, .empty { display: grid; justify-items: center; align-content: center; gap: 6px; padding: 34px 24px; text-align: center; border-radius: var(--r-l); box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.panel { background: var(--room-2); }
+.panel > .dot { width: 52px; height: 52px; margin-bottom: 12px; }
+.panel > .dot .icon { width: 26px; height: 26px; }
+.panel b, .empty b { font-size: var(--t-l); font-weight: var(--w-heavy); }
+.panel p, .empty p { max-width: 40ch; color: var(--ink-2); font-size: var(--t-s); }
+.panel-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.empty svg { width: 132px; height: auto; margin-bottom: 14px; }
+
+/* ---- Waiting ---- */
+.ghost-block { border-radius: var(--r-paper); background: var(--room-3); animation: breathe 1.2s var(--in-out) infinite alternate; }
+@keyframes breathe { from { opacity: 0.45; } }
+
+.logo { height: 38px; width: auto; }
+.logo-text { font-size: 34px; font-weight: var(--w-heavy); letter-spacing: -0.03em; }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes sheet-in { from { transform: translate(-50%, 100%); } }
+@keyframes menu-in { from { opacity: 0; transform: scale(0.92); } }
+@keyframes dialog-in { from { opacity: 0; transform: translate(-50%, -50%) scale(0.86); } }
+@keyframes dialog-high-in { from { opacity: 0; transform: translate(-50%, 0) scale(0.86); } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 24px) scale(0.9); } }
+@keyframes toast-in-top { from { opacity: 0; transform: translate(-50%, -24px) scale(0.9); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(16px) scale(0.94); } }

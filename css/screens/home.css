@@ -1,0 +1,126 @@
+/* Home, and the Settings sheet that lies over it. The room is lit by orange paint until a painting is
+   open. Landscape is a start band over the wall of paintings; portrait stacks the same parts. */
+.screen-home {
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad-t) max(var(--edge), var(--safe-r)) 0 max(var(--edge), var(--safe-l));
+  background: radial-gradient(70% 80% at 84% 0, rgba(var(--light-rgb), 0.26), rgba(var(--light-rgb), 0) 100%), var(--room-1);
+}
+.screen-home h2 { font-size: var(--t-l); letter-spacing: -0.015em; }
+
+/* ---- Header ---- */
+.home-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 48px; }
+.home-bar > .notice { flex: 0 1 auto; }
+.home-name { display: flex; align-items: center; min-height: 48px; cursor: pointer; }
+.home-name [data-letter] { transform-box: fill-box; transform-origin: 50% 100%; }
+.home-name .is-played { animation: letter-hop 0.5s var(--spring); }
+@keyframes letter-hop { 35% { transform: translateY(-9px) scale(1.08, 1.16); } 70% { transform: scale(1.14, 0.84); } }
+
+/* ---- Start band ---- */
+.home-start { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: 48px; margin-top: 18px; }
+.home-begin { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.home-begin h1 { font-size: 44px; line-height: 1.04; letter-spacing: -0.032em; }
+.home-lead { margin-top: 10px; max-width: 34ch; color: var(--ink-2); }
+.home-photo { display: flex; gap: 12px; margin-top: 18px; }
+.home-photo .btn { flex: 1; min-width: 0; padding: 0 18px; }
+.home-privacy { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: var(--t-s); color: var(--ink-2); }
+.home-privacy .icon { width: 18px; height: 18px; }
+
+.home-resume { min-height: 84px; margin-top: 18px; }
+.home-resume + .home-photo { margin-top: 12px; }
+.home-resume[hidden] + .home-photo { margin-top: 22px; }
+.home-continue { width: 100%; min-height: 84px; justify-content: flex-start; gap: 16px; padding: 9px 22px 9px 9px; border-radius: 24px; text-align: left; white-space: normal; }
+.home-continue .art { flex: none; width: 99px; height: 66px; border-radius: 16px; box-shadow: 0 0 0 1px rgba(20, 12, 8, 0.2); }
+.home-continue-text { flex: 1; min-width: 0; line-height: 1.22; }
+.home-continue-text > * { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.home-continue-text b { font-size: var(--t-l); font-weight: var(--w-heavy); }
+.home-continue-text span { font-size: var(--t-s); }
+.home-continue-text small { font-size: var(--t-xs); font-weight: 600; }
+
+/* The samples hang side by side like tall windows, as high as the words beside them. */
+.home-ours { display: flex; flex-direction: column; min-width: 0; }
+.home-samples { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.home-samples .sample { height: 100%; min-height: 176px; }
+.home-samples .sample b { padding-left: 11px; padding-right: 11px; }
+.home-samples .sample[aria-disabled="true"] { opacity: 0.45; }
+
+/* Tapped before the store has answered: it was heard, and the next screen is on its way. */
+.home-start [aria-busy="true"] { box-shadow: 0 0 0 3px var(--room-1), 0 0 0 6px var(--light); animation: breathe 0.7s var(--in-out) infinite alternate; }
+
+/* ---- One notice, or nothing ---- */
+.home-slot:not(:empty) { flex: none; }
+.home-slot > * { margin-top: 18px; }
+.home-other:empty, .home-slot > .is-waiting { display: none; }
+.home-slot .notice-main > .art { flex: none; width: 60px; height: 44px; }
+.home-slot .notice-main[aria-disabled="true"] { opacity: 0.6; }
+.home-slot .icon-btn { width: 44px; height: 44px; color: var(--ink-2); }
+
+/* ---- The wall ---- */
+.home-wall { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 22px; }
+.home-wall-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 28px; }
+.home-tab-note { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: -8px 0; font-size: var(--t-s); color: var(--ink-2); }
+.home-tab-note .icon { width: 20px; height: 20px; color: var(--light); }
+/* Wider than its column, so that the pictures' shadows are not cut off at its sides. */
+.home-gallery {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 24px 20px;
+  margin: 0 calc(-1 * var(--edge));
+  padding: 14px var(--edge) calc(var(--pad-b) + 24px);
+}
+.home-instead { flex: 1; min-height: 0; padding: 14px 0 calc(var(--pad-b) + 8px); }
+.home-instead > .empty, .home-instead > .panel { height: 100%; padding-top: 12px; padding-bottom: 12px; }
+.home-ghosts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.home-ghosts .ghost-block { aspect-ratio: 3 / 2; }
+
+@media (min-width: 1300px) {
+  .home-begin h1 { font-size: 50px; }
+  .home-samples .sample { min-height: 224px; }
+  .home-gallery, .home-ghosts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+/* A Safari tab leaves less height: the band gives way, never the buttons. */
+@media (orientation: landscape) and (max-height: 760px) {
+  .home-start { margin-top: 6px; }
+  .home-begin h1 { font-size: 38px; }
+  .home-photo .btn { min-height: 56px; }
+  .home-samples .sample { min-height: 150px; }
+  .home-slot > * { margin-top: 12px; }
+  .home-wall { margin-top: 14px; }
+}
+@media (orientation: portrait), (max-width: 699px) {
+  .home-start { grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 26px; }
+  .home-begin h1 { font-size: 50px; }
+  .home-lead { max-width: none; }
+  .home-samples .sample { height: 150px; min-height: 0; }
+  .home-gallery, .home-ghosts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Split View: the samples slide sideways rather than shrink. */
+@media (max-width: 699px) {
+  .home-samples { display: flex; margin: 14px calc(-1 * var(--edge)) 0; padding: 0 var(--edge); overflow-x: auto; scrollbar-width: none; }
+  .home-samples .sample { flex: 0 0 150px; height: 116px; }
+  .home-begin h1 { font-size: 36px; }
+  .home-gallery, .home-ghosts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A third of the screen: side by side the photo buttons are narrower than their words. */
+@media (max-width: 480px) {
+  .home-photo { flex-direction: column; }
+  .home-photo .btn { flex: none; }
+}
+
+/* ---- Settings ---- */
+.settings .row { min-height: 68px; }
+.settings-paintings { padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.settings-count { min-height: 23px; font-weight: 600; }
+.settings-low { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); margin-top: 10px; font-size: var(--t-s); color: var(--ink-2); }
+.settings-low .btn { flex: none; }
+.settings > [data-testid="settings-install"] { margin-top: 18px; }
+.settings-lines { display: grid; gap: 10px; margin-top: 18px; font-size: var(--t-s); color: var(--ink-2); }
+.settings-line { display: flex; gap: 10px; }
+.settings-line .icon { width: 20px; height: 20px; color: var(--light); }
+/* Set apart from everything else, and red only in its words: the dialog has the red button. */
+.settings-delete { margin-top: 34px; color: var(--danger); }
+.settings-version { margin-top: 18px; text-align: center; font-size: var(--t-xs); color: var(--ink-3); }

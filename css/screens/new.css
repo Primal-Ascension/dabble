@@ -1,0 +1,190 @@
+/* New painting. The room takes its light from the photo; from Generating on, the paint in hand is the
+   level's own. Below that: Frame, Level, Generating, Look, and the panel for a photo that did not open. */
+.screen-new { background: var(--room-1); }
+.screen-new[data-level="easy"] { --light: var(--easy); --light-rgb: var(--easy-rgb); --on-light: var(--easy-on); }
+.screen-new[data-level="medium"] { --light: var(--medium); --light-rgb: var(--medium-rgb); --on-light: var(--medium-on); }
+.screen-new[data-level="hard"] { --light: var(--hard); --light-rgb: var(--hard-rgb); --on-light: var(--hard-on); }
+.screen-new[data-level="ultra"] { --light: var(--ultra); --light-rgb: var(--ultra-rgb); --on-light: var(--ultra-on); }
+.screen-new[data-level="insane"] { --light: var(--insane); --light-rgb: var(--insane-rgb); --on-light: var(--insane-on); }
+
+/* The photo, far out of focus on the wall. Blurred small and then enlarged, which costs next to nothing. */
+.new-glow {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 14%;
+  height: 14%;
+  transform: translate(-50%, -50%) scale(9);
+  background-size: 100% 100%;
+  filter: blur(11px) saturate(1.4);
+  opacity: 0.24;
+  pointer-events: none;
+}
+.screen-new > .icon-btn { position: absolute; z-index: 2; left: var(--pad-l); top: var(--pad-t); }
+
+/* A step that has just come takes no tap: the second one of a double tap falls on nothing. */
+.screen-new[data-settling] * { pointer-events: none !important; }
+
+.step { position: absolute; left: var(--pad-l); right: var(--pad-r); top: var(--pad-t); bottom: var(--pad-b); }
+.step h1 { font-size: 34px; }
+.step h1:focus-visible, .gen-level:focus-visible { outline: none; } /* told where it is by its own words */
+.step img { -webkit-user-drag: none; }
+
+/* ---- Frame ---- */
+.step-frame {
+  display: grid;
+  grid-template: "head head" 48px "stage help" auto "stage tools" 1fr "stage next" auto / minmax(0, 1fr) 272px;
+  gap: 16px 24px;
+}
+.step-frame h1 { grid-area: head; align-self: center; padding-left: 66px; }
+.frame-stage {
+  grid-area: stage;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--r-paper);
+}
+.frame-stage > * { grid-area: 1 / 1; position: relative; }
+.frame-window { overflow: hidden; background: var(--paper); border-radius: var(--r-paper); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.86); }
+.frame-rest { opacity: 0.2; }
+.frame-photo { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none; }
+.frame-stage.is-springing .frame-photo { transition: transform var(--d-move) var(--out); }
+.frame-help { grid-area: help; font-size: var(--t-m); line-height: 1.4; color: var(--ink-2); min-height: 4.2em; }
+.frame-tools { grid-area: tools; display: flex; flex-direction: column; gap: 10px; }
+.frame-tools .btn { justify-content: flex-start; }
+.frame-tools .btn[aria-pressed="true"] { color: var(--room-1); background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.step-frame > .btn-paint { grid-area: next; flex-direction: row-reverse; }
+
+/* The spot: clear inside, the rest of the photo steps back. */
+.frame-spot {
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px rgba(4, 6, 10, 0.55), 0 0 26px 4px rgba(var(--light-rgb), 0.75), 0 0 0 2000px rgba(4, 6, 10, 0.46);
+  cursor: grab;
+}
+.frame-spot-size { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; display: grid; place-items: center; border-radius: 50%; cursor: nwse-resize; }
+.frame-spot-size i { width: 26px; height: 26px; border-radius: 50%; background: var(--light); border: 4px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+.frame-spot:focus-visible { outline-offset: 7px; }
+
+/* ---- Level ---- */
+.step-level {
+  --body: 224px; /* the height of .level-body */
+  /* The tallest window, from what the screen has room for. */
+  --tall: min(700px, 100dvh - var(--pad-t) - var(--pad-b) - var(--body) - 30px);
+}
+.step-level .lv-easy { --win: calc(var(--tall) * 0.25); }
+.step-level .lv-medium { --win: calc(var(--tall) * 0.39); }
+.step-level .lv-hard { --win: calc(var(--tall) * 0.555); }
+.step-level .lv-ultra { --win: calc(var(--tall) * 0.745); }
+.step-level .lv-insane { --win: var(--tall); }
+.step-level .levels { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: end; overflow: visible; pointer-events: none; }
+.step-level .level-card { pointer-events: auto; } /* the row is as high as Insane and lies over the photo */
+.level-words { position: absolute; left: calc((100% - 64px) * 0.4 + 32px + 8px); top: 8px; width: calc((100% - 64px) * 0.4); }
+.level-words h1 { font-size: 46px; letter-spacing: -0.032em; }
+.level-words p { margin-top: 10px; max-width: 34ch; color: var(--ink-2); }
+.level-photo-place { position: absolute; left: 0; top: 62px; width: calc((100% - 64px) * 0.4 + 16px); bottom: calc(var(--tall) * 0.39 + var(--body) + 24px); }
+/* The button hangs in the lower right corner. Over a photo narrower than itself its margins give way and it
+   starts at the left edge of the photo: automatic margins never pull a box out to the left. */
+.level-photo { position: relative; display: flex; align-items: flex-end; }
+.level-photo::before { content: ""; position: absolute; inset: 0; border-radius: var(--r-paper); background: var(--paper); box-shadow: var(--lift-3); }
+.level-photo img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--r-paper); }
+.level-photo img.is-blank { visibility: hidden; } /* blank paper shows through */
+.level-photo .btn { position: relative; flex: none; margin: 0 12px 12px auto; }
+
+/* A window: paper, on it the plain photo, on it the pieces. */
+.level-window { background: var(--paper); }
+.level-window img, .level-window canvas { position: absolute; max-width: none; }
+.level-window canvas { animation: fade var(--d-move) ease-out; }
+.level-tag + .level-tag { top: 50px; }
+
+.is-rising .level-card { animation: rise-in var(--d-slow) var(--spring) backwards; }
+.is-rising .level-card:nth-child(2) { animation-delay: 45ms; }
+.is-rising .level-card:nth-child(3) { animation-delay: 90ms; }
+.is-rising .level-card:nth-child(4) { animation-delay: 135ms; }
+.is-rising .level-card:nth-child(5) { animation-delay: 180ms; }
+
+/* ---- Generating ---- */
+.step-gen, .gen-work { display: grid; justify-items: center; }
+.gen-work { position: absolute; inset: 0; grid-template-rows: minmax(0, 1fr) auto auto; gap: 26px; padding: 34px 0 10px; }
+.gen-place { width: 100%; min-height: 0; display: grid; place-items: center; }
+.gen-photo { position: relative; overflow: hidden; border-radius: var(--r-paper); background: var(--paper); box-shadow: var(--lift-3), 0 0 90px rgba(var(--light-rgb), 0.24); }
+.gen-photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* A pale drawing: inverted, dimmed and inverted again, the darks fade towards white. */
+.gen-pencil {
+  filter: grayscale(1) contrast(1.35) invert(1) brightness(0.46) invert(1);
+  transition: clip-path 700ms var(--out), -webkit-clip-path 700ms var(--out);
+}
+/* Wet in front, dry behind, with the tracks of the bristles in it. */
+.gen-brush {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transition: left 700ms var(--out);
+  background:
+    linear-gradient(90deg, rgba(255, 253, 248, 0.75) 0, rgba(255, 253, 248, 0.28) 34%, rgba(255, 253, 248, 0) 60%, rgba(255, 255, 255, 0.5) 80%, rgba(255, 255, 255, 0) 88%),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0 2px, rgba(255, 255, 255, 0) 5px 11px, rgba(0, 0, 0, 0.1) 14px 15px, rgba(0, 0, 0, 0) 18px 23px),
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.07) 0 4px, rgba(0, 0, 0, 0) 9px 37px),
+    var(--light);
+}
+.gen-words { position: relative; display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 2px 18px; justify-content: center; text-align: center; } /* above the shadow of the photo */
+.gen-level { font-size: var(--t-2xl); font-weight: var(--w-heavy); letter-spacing: -0.03em; line-height: 1.1; color: var(--light); }
+.gen-progress { font-size: var(--t-2xl); font-weight: var(--w-heavy); letter-spacing: -0.03em; line-height: 1.1; min-width: 2.6em; text-align: left; }
+.gen-lines { grid-column: 1 / -1; min-height: 3.1em; margin-top: 6px; }
+.gen-stage { font-size: var(--t-l); font-weight: 600; }
+.gen-slow { margin-top: 4px; font-size: var(--t-s); color: var(--ink-2); }
+.gen-work > .btn { min-width: 160px; }
+.step-gen { place-items: center; }
+.step-gen > .panel { width: min(520px, 100%); }
+
+/* ---- Look ---- */
+.step-look { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 48px minmax(0, 1fr) auto auto auto auto; justify-items: center; gap: 0; text-align: center; }
+.step-look h1 { align-self: center; justify-self: start; padding-left: 66px; }
+.look-pictures { width: 100%; min-height: 0; margin: 14px 0 16px; display: flex; align-items: center; justify-content: center; gap: 22px; }
+.look-pictures.is-stacked { flex-direction: column; }
+.look-pictures .framed { position: relative; flex: none; box-shadow: var(--lift-2); }
+.look-pictures canvas { display: block; border-radius: 1px; box-shadow: 0 0 0 1px rgba(23, 27, 38, 0.18); }
+.look-finished-frame { z-index: 1; }
+.look-lines-frame { animation: slide-out 900ms var(--out) 260ms backwards; }
+.is-stacked .look-lines-frame { animation-name: slide-down; }
+@keyframes slide-out { from { transform: translateX(calc(-100% - 22px)); } }
+@keyframes slide-down { from { transform: translateY(calc(-100% - 22px)); } }
+.look-facts { font-size: var(--t-l); font-weight: var(--w-strong); }
+.look-install { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 6px; font-size: var(--t-s); color: var(--ink-2); }
+.look-install .icon { width: 20px; height: 20px; color: var(--light); }
+.look-trouble { display: grid; justify-items: center; gap: 8px; }
+.look-trouble:not(:empty) { margin-top: 12px; }
+.look-error { display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 16px; border-radius: 22px; text-align: left; font-size: var(--t-s); font-weight: 600; line-height: 1.35; background: var(--room-3); box-shadow: inset 0 0 0 1.5px rgba(var(--danger-rgb), 0.55); }
+.look-error .icon { color: var(--danger); }
+.look-error-photo { font-size: var(--t-s); color: var(--ink); }
+.look-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; }
+.look-buttons .btn-l { padding: 0 34px; min-width: 260px; }
+
+/* ---- A photo that did not open ---- */
+.new-error { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 100% - 48px); }
+.new-error b { font-size: var(--t-l); line-height: 1.3; max-width: 26ch; text-wrap: balance; }
+
+/* The bars of Paint, only to be measured. */
+.paint-bars { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+
+@media (orientation: portrait) {
+  .step-frame { grid-template: "head" 48px "stage" minmax(0, 1fr) "tools" auto "help" auto "next" auto / minmax(0, 1fr); gap: 16px; }
+  .frame-tools { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .frame-tools .btn { padding: 0 18px; }
+  .frame-help { min-height: 2.8em; text-align: center; }
+
+  .step-level { display: flex; flex-direction: column; gap: 16px; }
+  .level-words { position: static; width: auto; padding-left: 66px; }
+  .level-words h1 { font-size: 40px; line-height: 48px; }
+  .level-words p { margin-top: 2px; max-width: none; }
+  .level-photo-place { position: static; width: auto; flex: 0 1 27%; min-height: 110px; display: grid; justify-items: center; }
+  /* Room round the rows for their glow, taken back by the margin. */
+  .step-level .levels { position: static; pointer-events: auto; flex: 1 1 auto; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(132px, 1fr); gap: 12px; align-items: stretch; overflow: hidden auto; margin: -8px -16px -16px; padding: 8px 16px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No brush edge: the drawing fades in as the work advances. */
+  .gen-brush { display: none; }
+  .gen-pencil { clip-path: none !important; opacity: var(--at); }
+}

@@ -1,0 +1,121 @@
+/* The look: "Studio Dark" (lab/design-1, chosen by the user).
+   A dark gallery around bright paper. The room has no colour of its own: every
+   tint on screen comes from --light, the paint you are holding right now. */
+:root {
+  color-scheme: dark;
+
+  /* Room: blue-grey near-blacks, darkest at the walls. */
+  --room-0: #06080c;
+  --room-1: #0b0e14;
+  --room-2: #131722;
+  --room-3: #1c212e;
+  --room-4: #2a3040;
+
+  /* Text. tests/unit/ui-look.test.mjs checks the contrast of every pair in use. */
+  --ink: #f2f5fb;
+  --ink-2: #b3bccd;
+  --ink-3: #929cb0;
+
+  /* Paper: the only bright surface. */
+  --paper: #fffdf8;
+  --paper-ink: #171b26;
+  --paper-line: #868d9d;
+  --paper-num: #626978;
+
+  /* Glass and hairlines. */
+  --glass: rgba(17, 21, 31, 0.9); /* dark enough to read over white paper with no blur at all */
+  --glass-solid: #171b26;
+  --glass-blur: 22px;
+  --line: rgba(200, 214, 245, 0.1);
+  --line-2: rgba(200, 214, 245, 0.2);
+  --glint: rgba(255, 255, 255, 0.14);
+
+  /* The paint lighting the room. Screens overwrite these three. */
+  --light: #ff8a1e;
+  --light-rgb: 255, 138, 30;
+  --on-light: #1b0d02;
+
+  /* Level colours, rising in heat. -rgb for tints, -hi for text, -on for text on the paint. */
+  --easy: #35e6a4;    --easy-rgb: 53, 230, 164;    --easy-hi: #7df5c8;    --easy-on: #03231a;
+  --medium: #37b6ff;  --medium-rgb: 55, 182, 255;  --medium-hi: #8dd5ff;  --medium-on: #021c2e;
+  --hard: #9a7bff;    --hard-rgb: 154, 123, 255;   --hard-hi: #c3b1ff;    --hard-on: #110638;
+  --ultra: #ff4d9d;   --ultra-rgb: 255, 77, 157;   --ultra-hi: #ff9cc8;   --ultra-on: #2e0217;
+  --insane: #ff5a1f;  --insane-rgb: 255, 90, 31;   --insane-hi: #ffc53d;  --insane-on: #2b0a00;
+  --molten: linear-gradient(180deg, #ffd84a 0%, #ff9a1f 34%, #ff4a1a 70%, #d4151f 100%);
+
+  --danger: #ff6b6b;
+  --danger-rgb: 255, 107, 107;
+
+  /* Type: SF Pro Rounded on iPad. */
+  --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --t-xs: 13px;
+  --t-s: 15px;
+  --t-m: 17px;
+  --t-l: 21px;
+  --t-xl: 28px;
+  --t-2xl: 40px;
+  --t-3xl: 56px;
+  --w-text: 500;
+  --w-strong: 700;
+  --w-heavy: 800;
+
+  /* Spacing, 4 px base. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --edge: 30px;
+
+  /* Radii: pictures are nearly square like real canvases, controls are round. */
+  --r-paper: 4px;
+  --r-s: 12px;
+  --r-m: 18px;
+  --r-l: 26px;
+  --r-full: 999px;
+  --tap: 44px;
+
+  /* Safe areas have names of their own so that a test can stand in for a notch or home bar. */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  /* The least a screen keeps clear on each side. */
+  --pad-t: max(16px, var(--safe-t));
+  --pad-r: max(16px, var(--safe-r));
+  --pad-b: max(16px, var(--safe-b));
+  --pad-l: max(16px, var(--safe-l));
+
+  /* Stacking of the shell's own hosts, from index.html. */
+  --z-confetti: 20;
+  --z-layers: 30;
+  --z-toasts: 40;
+
+  /* Depth. */
+  --lift-1: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --lift-2: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --lift-3: 0 32px 80px -16px rgba(0, 0, 0, 0.8), 0 6px 18px rgba(0, 0, 0, 0.4);
+  --paint-rim: rgba(226, 234, 252, 0.62); /* round paint that would melt into the paper or the tray */
+  --rim: inset 0 1px 0 var(--glint), inset 0 0 0 1px var(--line);
+
+  /* Motion: things move like something wet and springy. */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --d-press: 90ms;
+  --d-quick: 180ms;
+  --d-move: 340ms;
+  --d-slow: 700ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --spring: ease-out;
+    --d-press: 1ms;
+    --d-quick: 1ms;
+    --d-move: 1ms;
+    --d-slow: 1ms;
+  }
+}

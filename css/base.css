@@ -1,0 +1,96 @@
+/* Reset and page rules. */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Page zoom and bounce are stopped for the whole page (SPEC section 2). touch-action and
+   overscroll-behavior are here; ui/shell/page-guards.js stops Safari's own pinch events. */
+html {
+  height: 100%;
+  background: var(--room-1);
+  touch-action: pan-x pan-y;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* The page itself never scrolls; .scroll regions do. */
+body {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font: var(--w-text) var(--t-m) / 1.35 var(--font);
+  color: var(--ink);
+  background: var(--room-1);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The shell's hosts. The screen lives in #app; the others lie over it. */
+#app { position: fixed; inset: 0; overflow: hidden; }
+#confetti { position: fixed; inset: 0; z-index: var(--z-confetti); pointer-events: none; }
+#layers { position: fixed; inset: 0; z-index: var(--z-layers); pointer-events: none; }
+#toasts { position: fixed; inset: 0; z-index: var(--z-toasts); pointer-events: none; }
+
+h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { font-weight: var(--w-heavy); line-height: 1.05; letter-spacing: -0.02em; }
+img, svg { display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit; cursor: pointer; touch-action: pan-x pan-y; }
+button:disabled { cursor: default; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+
+:focus { outline: none; }
+:focus-visible, .is-focus { outline: 3px solid var(--ink); outline-offset: 3px; }
+/* A new screen takes the focus so that VoiceOver starts there; a ring round everything says nothing. */
+#app:focus-visible { outline: none; }
+input, textarea { font: inherit; color: inherit; -webkit-user-select: text; user-select: text; }
+/* The one picture that is saved by press and hold. */
+.savable { -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: var(--pad-t) var(--pad-r) var(--pad-b) var(--pad-l);
+  background: var(--room-1);
+  animation: screen-in var(--d-move) ease-out;
+}
+/* For a screen that draws to the edge of the glass and keeps its bars clear itself. */
+.screen-bleed { padding: 0; }
+@keyframes screen-in { from { opacity: 0; } }
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar { display: none; }
+
+/* The paint surface takes every touch itself. */
+.paint-surface { touch-action: none; }
+
+.num { font-variant-numeric: tabular-nums; }
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    /* None at all, not a short one: visibility would come in one level of the page after another, and
+       a tap in those frames would fall through to what lies behind. */
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

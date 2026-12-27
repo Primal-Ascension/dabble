@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dabble test</title>
+<!-- viewport-fit and the status bar style match the app, so the safe edges measured here are the ones it will get. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- iPadOS 16 to 18 open a home-screen icon full screen only with this line. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dabble test">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<style>
+  :root { --room: #0b0e14; --card: #171b26; --line: #2f3648; --ink: #f2f5fb; --ink-2: #b9c2d3;
+          --light: #ff8a1e; --on-light: #1b0d02; --good: #35e6a4; --bad: #ff8f8f; --wait: #ffc53d; }
+  * { box-sizing: border-box; }
+  /* The same page-zoom guard the app uses (ruling P8); the pinch pad finds out whether it holds. */
+  html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; background: var(--room); }
+  body { margin: 0 auto; max-width: 1100px; color: var(--ink);
+         font: 500 20px/1.45 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+         padding: calc(28px + env(safe-area-inset-top)) calc(28px + env(safe-area-inset-right))
+                  calc(48px + env(safe-area-inset-bottom)) calc(28px + env(safe-area-inset-left)); }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; }
+  h2 { font-size: 26px; line-height: 1.25; margin: 44px 0 12px; }
+  h3 { font-size: 22px; margin: 0 0 6px; }
+  p { margin: 0 0 12px; max-width: 44em; }
+  .soft { color: var(--ink-2); }
+  a { color: var(--light); }
+  #progress { font-size: 22px; color: var(--wait); }
+
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: minmax(0, 17em) 8em minmax(0, 1fr); gap: 2px 16px;
+         padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .name { font-weight: 650; }
+  .word { font-weight: 750; color: var(--wait); }
+  .word[data-word="works"] { color: var(--good); }
+  .word[data-word="fails"] { color: var(--bad); }
+  .value { color: var(--ink-2); overflow-wrap: anywhere; }
+  @media (max-width: 700px) {
+    .row { grid-template-columns: 1fr auto; }
+    .value { grid-column: 1 / -1; }
+  }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin: 0 0 18px; }
+  .card .row { border: 0; padding: 12px 0 0; grid-template-columns: 8em minmax(0, 1fr); }
+  .card .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .card .value { grid-column: auto; }
+  .ask { margin-top: 14px; }
+  .ask p { font-weight: 700; margin-bottom: 8px; }
+  button { font: inherit; font-weight: 750; min-height: 56px; padding: 10px 24px; border-radius: 16px;
+           border: 1px solid transparent; background: var(--light); color: var(--on-light);
+           margin: 6px 10px 6px 0; touch-action: manipulation; }
+  button.plain { background: #242a3a; color: var(--ink); border-color: #465069; }
+  button:active { transform: scale(0.98); }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .pad { display: grid; place-items: center; position: relative; height: 300px; border-radius: 16px;
+         border: 3px dashed #56617d; background: #0f131c; color: var(--ink-2); font-size: 22px; text-align: center;
+         touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  canvas.look { display: block; max-width: 100%; max-height: 320px; border-radius: 10px; margin: 14px 0; }
+
+  #code { font: 700 30px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink);
+          background: var(--card); border: 2px solid var(--light); border-radius: 16px; padding: 14px 18px; margin: 0 0 14px;
+          -webkit-user-select: all; user-select: all; }
+  #code span { white-space: nowrap; }
+  pre { font: 500 16px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
+        background: var(--card); border-radius: 16px; padding: 18px; margin: 14px 0; -webkit-user-select: text; user-select: text; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>Dabble iPad test</h1>
+<p>This page finds out what your iPad can do, so we can finish the app around it. It takes about three minutes.</p>
+<p class="soft">Nothing leaves your iPad. Pictures you take or choose here are only shown on this page and are not kept.</p>
+<p id="progress" role="status">Starting. If this line has not changed after 20 seconds, the test could not start: tell us that.</p>
+<p><a href="#result">Jump to the result code</a></p>
+
+<h2>1. Checks that run by themselves</h2>
+<ul class="rows" id="auto"></ul>
+<canvas class="look" id="drawn" width="480" height="4" hidden role="img" aria-label="The drawing test, made small"></canvas>
+
+<h2>2. Checks that need you</h2>
+<section class="card" data-card="camera">
+  <h3>Camera</h3>
+  <p>Hold the iPad upright, take a picture of anything, then tap Use Photo.</p>
+  <button type="button" data-do="camera">Take a picture</button>
+  <button type="button" class="plain" data-problem="camera" hidden>It did not open, or it was black</button>
+  <input type="file" id="file-camera" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+</section>
+<section class="card" data-card="library">
+  <h3>Photo library</h3>
+  <p>Choose any photo. One taken with the iPad or a phone held upright is best.</p>
+  <button type="button" data-do="library">Choose a photo</button>
+  <button type="button" class="plain" data-problem="library" hidden>It did not open</button>
+  <input type="file" id="file-library" accept="image/*" tabindex="-1" aria-hidden="true">
+</section>
+<section class="card" data-card="share">
+  <h3>Share and save</h3>
+  <p>This opens the share sheet with a small test picture. Tap Save Image if you see it, or just close the sheet.</p>
+  <button type="button" data-do="share">Open the share sheet</button>
+  <button type="button" class="plain" data-problem="share" hidden>Nothing opened</button>
+</section>
+<section class="card" data-card="sound">
+  <h3>Sound</h3>
+  <p>Turn the volume up and make sure the iPad is not on silent.</p>
+  <button type="button" data-do="sound">Play a soft tone</button>
+</section>
+<section class="card" data-card="pen">
+  <h3>Pencil and finger</h3>
+  <p>Draw in the box with a finger. If you have an Apple Pencil, draw with it too, and rest your hand in the box while you draw.</p>
+  <div class="pad" id="pad-pen"><canvas></canvas><span>Draw here</span></div>
+  <button type="button" class="plain" data-problem="pen">Nothing happens when I draw</button>
+</section>
+<section class="card" data-card="pinch">
+  <h3>Pinch</h3>
+  <p>Put two fingers in the box and spread them apart, as if zooming a photo. The page itself should stay still.</p>
+  <div class="pad" id="pad-pinch"><span>Pinch here</span></div>
+  <button type="button" class="plain" data-problem="pinch">The whole page got bigger</button>
+</section>
+
+<h2 id="result">3. Your result code</h2>
+<p id="code-note">The code appears when the checks above have run.</p>
+<div id="code" hidden></div>
+<button type="button" id="copy">Copy everything</button>
+<button type="button" class="plain" id="again">Start again</button>
+<pre id="report" tabindex="0" aria-label="All results as text"></pre>
+
+<noscript><p>JavaScript is switched off for this page, so the test cannot run.</p></noscript>
+<script type="module" src="./js/probe.js"></script>
+</body>
+</html>

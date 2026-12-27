@@ -1,0 +1,114 @@
+/* Paint. The wall takes the colour you hold; the paper is the only bright thing. */
+.screen-paint { background: radial-gradient(75% 70% at 50% 48%, rgba(var(--light-rgb), 0.42), rgba(var(--light-rgb), 0.1) 64%, rgba(var(--light-rgb), 0) 100%), var(--room-1); }
+
+/* From the bottom: the tray, the shelf, the lower arrow, then toasts (240px, components.css). From the
+   top: the bar, the place of the "Not saved" notice, the upper arrow. Each keeps its place while the
+   others are empty, so nothing covers anything and nothing jumps. */
+.screen-paint {
+  --shelf-b: calc(var(--safe-b) + 126px);
+  --strip-t: calc(var(--safe-t) + 78px);
+  --strip-h: 60px; /* the notice with two lines; more where its words wrap */
+  --finder-b: calc(var(--safe-b) + 183px);
+  --finder-t: calc(var(--strip-t) + var(--strip-h) + 8px);
+}
+@media (max-width: 699px) { .screen-paint { --strip-h: 104px; } }
+@media (max-width: 480px) { .screen-paint { --strip-h: 152px; } }
+@media (max-width: 360px) { .screen-paint { --strip-h: 190px; } }
+.paint-canvas { position: absolute; inset: 0; }
+
+/* ---- Top bar ---- */
+.screen-paint .topbar > :first-child { min-width: 0; max-width: 100%; }
+.screen-paint .island-title { min-width: 0; }
+.screen-paint .island-title b { padding-bottom: 1px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Sound on is the ordinary case, so it does not shine. */
+.paint-sound[aria-pressed="true"] { background: none; color: inherit; }
+.paint-sound[aria-pressed="false"] { color: var(--ink-2); }
+.is-swelling { animation: paint-swell 420ms var(--spring) 2 alternate; }
+@keyframes paint-swell { to { transform: scale(1.24); background: rgba(var(--light-rgb), 0.5); } }
+@media (orientation: portrait), (max-width: 1000px) {
+  .screen-paint .topbar { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .screen-paint .island-title { display: none; }
+  .screen-paint .island-progress { width: 100%; max-width: 460px; justify-self: center; }
+  .screen-paint .island-progress .paintline { flex: 1; width: auto; min-width: 0; }
+  .screen-paint .island-progress b, .screen-paint .island-progress span { white-space: nowrap; }
+}
+@media (max-width: 620px) {
+  .screen-paint .island-progress { gap: 10px; padding: 0 14px; justify-content: center; }
+  .screen-paint .island-progress .paintline { display: none; }
+}
+/* No room for two figures between Back and the tools: the percentage stays, and the bar still says both. */
+@media (max-width: 420px) {
+  .screen-paint .island-progress > span { display: none; }
+  .screen-paint .island-progress b { font-size: var(--t-m); }
+}
+@media (max-width: 360px) {
+  .screen-paint .topbar { gap: 4px; }
+  .screen-paint .island-progress { padding: 0; }
+  .screen-paint .island-progress b { font-size: var(--t-s); }
+  .screen-paint .paint-tools .icon-btn { width: 44px; }
+}
+
+/* ---- Palette: it fades only at an end that has more, and a short row stands in the middle ---- */
+.screen-paint .palette-scroll {
+  --fade-l: 0px;
+  --fade-r: 0px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+}
+.screen-paint .palette-scroll[data-more-before] { --fade-l: 44px; }
+.screen-paint .palette-scroll[data-more-after] { --fade-r: 54px; }
+.screen-paint .palette-scroll::before, .screen-paint .palette-scroll::after { content: ""; flex: none; }
+.screen-paint .palette-scroll::before { margin-left: auto; }
+.screen-paint .palette-scroll::after { margin-right: auto; }
+
+/* ---- The place of the notice, and the shelf ---- */
+.paint-strip { position: absolute; z-index: 3; top: var(--strip-t); left: var(--pad-l); right: var(--pad-r); height: var(--strip-h); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; pointer-events: none; }
+.paint-strip > * { pointer-events: auto; }
+.paint-shelf { position: absolute; z-index: 2; bottom: var(--shelf-b); left: var(--pad-l); right: var(--pad-r); height: 52px; display: grid; place-items: center; pointer-events: none; }
+.paint-shelf > * { pointer-events: auto; }
+.offer { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; max-width: 100%; padding: 6px 24px 6px 8px; border-radius: 26px; font-weight: var(--w-strong); animation: rise-in var(--d-move) var(--spring); }
+.offer:active { transform: scale(0.96); }
+.offer-pot { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-weight: var(--w-heavy); }
+.offer-pot.has-rim { box-shadow: inset 0 0 0 1.5px var(--paint-rim), inset 0 -4px 8px -2px rgba(0, 0, 0, 0.28); }
+
+/* ---- Edge arrows ---- */
+.finder { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 60px; height: 44px; padding: 0 14px 0 8px; border-radius: 22px; font-size: var(--t-m); font-weight: var(--w-heavy); animation: fade var(--d-quick) ease-out; }
+.finder .icon { width: 22px; height: 22px; stroke-width: 3; color: var(--ring-light); }
+.finder { box-shadow: inset 0 0 0 2px var(--ring-light), var(--lift-2); }
+.finder.is-nearest { min-width: 76px; height: 54px; padding: 0 18px 0 11px; border-radius: 27px; font-size: var(--t-l); }
+.finder.is-nearest .icon { width: 28px; height: 28px; }
+.finder-left, .finder-right { top: calc(50% + (var(--safe-t) - var(--safe-b)) / 2 - 20px); transform: translateY(-50%); }
+.finder-left { left: var(--pad-l); }
+.finder-right { right: var(--pad-r); flex-direction: row-reverse; padding: 0 8px 0 14px; }
+.finder-right.is-nearest { padding: 0 11px 0 18px; }
+.finder-top, .finder-bottom { left: 50%; transform: translateX(-50%); }
+.finder-top { top: var(--finder-t); }
+.finder-bottom { bottom: var(--finder-b); }
+.finder-right .icon { transform: rotate(180deg); }
+.finder-top .icon { transform: rotate(90deg); }
+.finder-bottom .icon { transform: rotate(-90deg); }
+
+/* ---- "That's a 7" ---- */
+.paint-wrong-place { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.paint-wrong { position: absolute; display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px 0 9px; border-radius: 20px; font-size: var(--t-s); font-weight: var(--w-strong); white-space: nowrap; color: var(--paper-ink); background: var(--paper); box-shadow: 0 0 0 1px rgba(23, 27, 38, 0.16), var(--lift-2); animation: rise-in var(--d-quick) var(--out); }
+.paint-wrong i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(23, 27, 38, 0.25); }
+
+/* ---- Until the painting is there ---- */
+.paint-wait { position: absolute; left: 0; right: 0; display: grid; place-content: center; pointer-events: none; }
+.paint-wait-paper { position: relative; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 14px 44px rgba(0, 0, 0, 0.42); }
+.paint-wait-picture { position: absolute; inset: -24px; background-size: cover; background-position: center; filter: blur(18px); animation: fade var(--d-move) ease-out; }
+.paint-wait.is-leaving { opacity: 0; transition: opacity 180ms ease-out; }
+.screen-paint[data-state="loading"] .paint-tools, .screen-paint[data-state="loading"] .island-progress,
+.screen-paint[data-state="asking"] .paint-tools, .screen-paint[data-state="asking"] .island-progress,
+.screen-paint[data-state="error"] .paint-tools, .screen-paint[data-state="error"] .island-progress,
+.screen-paint[data-state="error"] .palettebar { visibility: hidden; }
+.screen-paint .topbar:not([aria-label]) .island-title { display: none; }
+/* No paint is in hand yet, and the question is asked over blank paper. */
+.screen-paint:not([data-state="ready"], [data-state="finishing"]) .palettebar::before,
+.screen-paint[data-state="asking"] .paint-wait-picture { display: none; }
+.screen-paint > .panel { position: absolute; left: 50%; top: 50%; width: min(520px, calc(100% - 48px)); transform: translate(-50%, -50%); }
+
+/* ---- The last piece: the room is left to the picture ---- */
+.screen-paint .topbar, .screen-paint .palettebar { transition: opacity 600ms ease-out; }
+.screen-paint[data-state="finishing"] .topbar, .screen-paint[data-state="finishing"] .palettebar { opacity: 0; pointer-events: none; }
+.screen-paint[data-state="finishing"] .topbar > *, .screen-paint[data-state="finishing"] .swatch { pointer-events: none; }
