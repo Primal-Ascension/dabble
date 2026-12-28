@@ -13,6 +13,8 @@ const IDLE_MS = 30000;
 const THUMB_SIDE = 512; // as thumbFrom() makes them
 /** Longer side of the finished picture that is left for Done, at most. */
 const HAND_OVER_SIDE = 1536;
+/** Paint goes to Done this long after the last piece at the latest, also when the picture is not whole yet. */
+const FINISH_LIMIT_MS = 4000;
 
 /** The number of the newest save of each painting: a thumbnail must not bring older progress back. */
 const newest = new Map();
@@ -61,21 +63,53 @@ export async function addThumb(ctx, { puzzle, filled, id, save, progress, fields
  * Leaves the finished picture for Done, which hangs it until it has drawn its own. It is a copy of the
  * view's bitmap of the whole picture, because the view empties its canvases when the screen is left.
  * @param {{id: string, host: HTMLElement, view: import('../../../paint/view.js').PaintView}} options `host` of the view
- * @returns {{outdated: () => void, leave: () => void}} `outdated`: that bitmap has to be drawn anew as a
- *   whole. `leave` does nothing before that is done, or without memory: Done does without
+ * @returns {{outdated: () => void, leaveAfter: (ms: number) => Promise<void>, stop: () => void}} `outdated`: that
+ *   bitmap has to be drawn anew as a whole. `leaveAfter`: leave it once `ms` are over and it is whole, and resolve. At
+ *   the limit it resolves with nothing left, as it does without memory: Done does without. After `stop` it never does
  */
 export function createHandOver({ id, host, view }) {
   let drawn = false;
   let turn = 0;
+  let timer = 0;
+  let over = false;
+  let leave = null; // set while only the picture is waited for
 
   function outdated() {
     drawn = false;
     const mine = ++turn;
-    view.whenIdle().then(() => { if (mine === turn) drawn = true; });
+    // A frame may still come after the app has gone, and iPadOS may then empty the canvases: only what is drawn after
+    // the return counts, and the return asks again.
+    if (document.hidden) return;
+    view.whenIdle().then(() => {
+      if (mine !== turn) return;
+      drawn = true;
+      if (leave) leave();
+    });
   }
 
+  function stop() {
+    over = true;
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', outdated);
+  }
+
+  const leaveAfter = (ms) => new Promise((resolve) => {
+    timer = setTimeout(() => {
+      leave = () => {
+        if (over) return;
+        stop();
+        if (drawn) leavePicture(id, host.querySelector('canvas')); // the lowest one (paint/view.js)
+        resolve();
+      };
+      if (drawn) leave();
+      // Set only now: iPadOS stops the clock of an app that is away, and it needs the time after the return.
+      else timer = setTimeout(leave, FINISH_LIMIT_MS - ms);
+    }, ms);
+  });
+
+  document.addEventListener('visibilitychange', outdated);
   outdated();
-  return { outdated, leave() { if (drawn) leavePicture(id, host.querySelector('canvas')); } }; // the lowest one (paint/view.js)
+  return { outdated, leaveAfter, stop };
 }
 
 function leavePicture(id, whole) {

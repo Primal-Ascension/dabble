@@ -1,8 +1,8 @@
 /**
  * The colour space all decisions are made in: OKLab with two changes.
  *
- * Plain OKLab spends many lightness steps on near-blacks, and pieces would go to invisible folds
- * in a dark curtain. Ottosson's "toe" removes nearly all of them, and a dark dress goes flat. So
+ * Plain OKLab spends many lightness steps on near-blacks, and pieces would go to invisible steps in
+ * near-black areas. Ottosson's "toe" removes nearly all of them, and a large dark area goes flat. So
  * lightness is the average of the two. Colour (a, b) shrinks a little along with it, then counts
  * about twice as much as lightness, because a wrong hue is noticed sooner than a wrong shade.
  */

@@ -17,6 +17,7 @@ import { colorToOffer, createFinder, edgesWithPieces } from './paint/finder.js';
 import { createHandOver, createKeeper } from './paint/keeper.js';
 import { createPalette } from './paint/palette.js';
 import { createShelf, liesOn } from './paint/shelf.js';
+import { createSpeedLine } from './paint/speed.js';
 import { createTopbar } from './paint/topbar.js';
 import { createWaiting } from './paint/waiting.js';
 import { createWrongBubble } from './paint/wrong.js';
@@ -26,7 +27,7 @@ const OFFER_AFTER_MS = 500;
 /** With few pieces left and nothing painted for this long, the hint button swells once. */
 const STUCK_MS = 20000;
 const STUCK_PIECES = 10;
-/** From the last piece to Done. */
+/** From the last piece to Done, if the picture is whole by then (paint/keeper.js). */
 const FINISH_MS = 1500;
 const FINISH_STILL_MS = 500;
 const BURST = { count: 46, power: 1 };
@@ -181,8 +182,7 @@ export function mount(root, ctx, route) {
   function openPainting({ meta, puzzle, game, photo, viewState }) {
     const { colorCount } = puzzle;
     const colors = Array.from({ length: colorCount }, (_, k) => colorCss(puzzle, k));
-    const inView = new Uint32Array(colorCount);
-    const painted = new Uint32Array(colorCount);
+    const [inView, painted] = [new Uint32Array(colorCount), new Uint32Array(colorCount)];
     const undo = []; // what leaving has to take back
 
     // A finished colour is never held (a save between its last piece and the next colour).
@@ -191,7 +191,6 @@ export function mount(root, ctx, route) {
     let resting = true; // no gesture and no glide
     let settled = false; // resting for long enough to be offered another colour
     let settleTimer = 0;
-    let finishTimer = 0;
     let hinted = -1;
     let arriving = -1; // the piece the view glides to
     let pulseAtRest = -1; // the colour whose pieces are ringed once the whole picture shows
@@ -218,6 +217,7 @@ export function mount(root, ctx, route) {
     tray.replaceWith(palette.el);
     host.after(bubble.el);
     el.append(shelf.el, finder.el);
+    undo.push(createSpeedLine({ ctx, view, parent: el }));
     topbar.setPhoto(Boolean(photo));
 
     // ---- What the bars show ----
@@ -494,8 +494,7 @@ export function mount(root, ctx, route) {
       refresh();
       const { game: snapshot } = keeper.saveNow({ thumb: true });
       fitWhole();
-      finishTimer = setTimeout(() => {
-        handOver.leave();
+      handOver.leaveAfter(reducedMotion() ? FINISH_STILL_MS : FINISH_MS).then(() => {
         ctx.navigate(`#/done/${encodeURIComponent(id)}`, {
           state: {
             first: true,
@@ -508,7 +507,7 @@ export function mount(root, ctx, route) {
             },
           },
         });
-      }, reducedMotion() ? FINISH_STILL_MS : FINISH_MS);
+      });
     }
 
     // ---- Ready ----
@@ -527,7 +526,7 @@ export function mount(root, ctx, route) {
         if (game.filledCount < game.total) keeper.saveNow({ thumb: true });
         closed = true;
         clearTimeout(settleTimer);
-        clearTimeout(finishTimer);
+        handOver.stop();
         for (const back of undo.splice(0)) back();
         keeper.destroy();
         palette.destroy();

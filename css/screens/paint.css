@@ -93,6 +93,10 @@
 .paint-wrong { position: absolute; display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px 0 9px; border-radius: 20px; font-size: var(--t-s); font-weight: var(--w-strong); white-space: nowrap; color: var(--paper-ink); background: var(--paper); box-shadow: 0 0 0 1px rgba(23, 27, 38, 0.16), var(--lift-2); animation: rise-in var(--d-quick) var(--out); }
 .paint-wrong i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(23, 27, 38, 0.25); }
 
+/* ---- "Show speed": under the tray, where nothing else is ---- */
+.paint-speed { position: absolute; z-index: 4; left: calc(var(--pad-l) + 14px); bottom: calc(var(--safe-b) / 2); height: 14px; max-width: calc(100% - var(--pad-l) - var(--pad-r) - 28px); margin: 0; padding: 0 7px; border-radius: 7px; overflow: hidden; font-size: 11px; line-height: 14px; white-space: nowrap; color: var(--ink-2); background: var(--glass-solid); contain: content; pointer-events: none; }
+.paint-speed:empty { display: none; }
+
 /* ---- Until the painting is there ---- */
 .paint-wait { position: absolute; left: 0; right: 0; display: grid; place-content: center; pointer-events: none; }
 .paint-wait-paper { position: relative; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 14px 44px rgba(0, 0, 0, 0.42); }

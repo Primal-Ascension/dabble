@@ -97,7 +97,10 @@ export function mount(root, ctx, route) {
     });
   }
 
-  /** A new step takes no tap for a moment (new.css), or the second one of a double tap would land on it. */
+  /**
+   * A new step takes no tap for a moment (new.css), or the second one of a double tap would land on it: also
+   * the first step, which comes under a finger that tapped at Home, and a step that comes back after Try again.
+   */
   function settle() {
     clearTimeout(settleTimer);
     el.dataset.settling = 'true';
@@ -148,6 +151,7 @@ export function mount(root, ctx, route) {
         clearTrouble();
         sync();
         again();
+        settle();
       },
     });
     const pick = (from, main) => button({
@@ -287,6 +291,7 @@ export function mount(root, ctx, route) {
     levelStep.setPhoto(null);
     fillLevel();
   }
+  settle();
 
   return {
     hide() { if (job) job.hide(); },

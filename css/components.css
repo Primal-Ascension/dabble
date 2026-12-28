@@ -260,8 +260,9 @@
 /* A word hung on the card: "Last time", "Try this one". */
 .level-tag { position: absolute; z-index: 1; left: 14px; top: 14px; padding: 5px 11px; border-radius: var(--r-full); font-size: var(--t-xs); font-weight: var(--w-strong); color: var(--paper-ink); background: var(--paper); box-shadow: var(--lift-1); }
 
-/* Portrait: the cards lie down, and the window widens as the level gets harder. */
-@media (orientation: portrait) {
+/* Portrait, and a landscape window too narrow for five columns of facts: the cards lie down, and the window
+   widens as the level gets harder. The same widths as in new.css. */
+@media (orientation: portrait), (max-width: 1023px) {
   .level-card { flex-direction: row; min-height: 132px; }
   .level-window { height: auto; margin: 6px 0 6px 6px; border-radius: 20px 8px 8px 20px; }
   .lv-easy .level-window { width: 18%; }
@@ -277,7 +278,7 @@
 }
 /* Split View: too narrow for two columns of facts. Colours and time stand under the line, beside the
    arrow, and a row is as high as its words. A tag hangs on the upper edge, clear of the name. */
-@media (orientation: portrait) and (max-width: 699px) {
+@media (max-width: 743px) {
   .levels { grid-auto-rows: minmax(min-content, 1fr) !important; } /* over the fixed least height a screen gives its rows */
   .level-card .level-body { padding-top: 16px; padding-bottom: 14px; }
   .level-card .level-meta { position: static; display: block; min-height: 44px; margin-top: 6px; padding-right: 56px; text-align: left; }
@@ -285,7 +286,7 @@
   .level-card .level-tag + .level-tag { left: auto; right: 14px; }
 }
 /* A third of the screen: the windows give way, so that the words need fewer lines. */
-@media (orientation: portrait) and (max-width: 480px) {
+@media (max-width: 480px) {
   .lv-medium .level-window { width: 21%; }
   .lv-hard .level-window { width: 24%; }
   .lv-ultra .level-window { width: 27%; }

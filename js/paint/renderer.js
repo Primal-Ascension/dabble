@@ -44,6 +44,8 @@ const GRAIN_TILE = 128;
  * app's samples it stays 0.17 or more from every paint, where the other two came as near as 0.01 and 0.05.
  */
 const TONES = [[255, 194, 26], [91, 157, 255], [255, 30, 255]];
+/** Taken only when a paint lies near each of those, as in a flower of pink, gold and violet: 0.24 or more from all three. */
+const SPARE_TONE = [0, 195, 30];
 /** Stripes on selected pieces: distance of two stripes, and the shares of paint in ground and stripe. */
 const STRIPE_PX = 7;
 const GROUND_SHARE = 0.28;
@@ -103,7 +105,8 @@ export function chooseTone(paint, palette = paint) {
   const lab = toLab(paint);
   let best = null;
   let bestGap = -1;
-  for (const tone of TONES) {
+  for (const tone of [...TONES, SPARE_TONE]) {
+    if (tone === SPARE_TONE && bestGap >= HIGHLIGHT_GAP) break;
     const toneLab = toLab(tone);
     if (gap(lab, toneLab) < HIGHLIGHT_GAP) continue; // true of one tone at most
     let least = Infinity;
@@ -597,7 +600,7 @@ export function wholeView(puzzle, w, h, dpr) {
 // --- a canvas that is kept up to date ----------------------------------------------------------------
 
 /** Pieces in one cell of a bitmap, about: small enough that a tap never waits long for a cell. */
-const CELL_PIECES = 260;
+const CELL_PIECES = 120;
 const STALE = 0;
 const HAS_BASE = 1;
 const DONE = 2;
@@ -619,6 +622,7 @@ export function createBitmap(canvas, renderer, puzzle) {
   let levels = new Uint8Array(0);
   let order = [];
   let baseLeft = 0; // near cells without layers 1 to 4
+  let nearLeft = 0; // near cells not done
   let openLeft = 0; // cells not done
 
   const cellRect = (i) => {
@@ -633,7 +637,7 @@ export function createBitmap(canvas, renderer, puzzle) {
     view = newView;
     near = newNear || [0, 0, canvas.width, canvas.height];
     const piece = view.sx * Math.sqrt((puzzle.width * puzzle.height) / puzzle.regionCount);
-    cell = Math.round(Math.min(1024, Math.max(256, piece * Math.sqrt(CELL_PIECES))) / 32) * 32;
+    cell = Math.round(Math.min(768, Math.max(160, piece * Math.sqrt(CELL_PIECES))) / 32) * 32;
     cols = Math.ceil(canvas.width / cell);
     rows = Math.ceil(canvas.height / cell);
     levels = new Uint8Array(cols * rows);
@@ -650,10 +654,14 @@ export function createBitmap(canvas, renderer, puzzle) {
 
   function count() {
     baseLeft = 0;
+    nearLeft = 0;
     openLeft = 0;
     for (let i = 0; i < levels.length; i++) {
-      if (levels[i] !== DONE) openLeft++;
-      if (levels[i] === STALE && isNear(i)) baseLeft++;
+      if (levels[i] === DONE) continue;
+      openLeft++;
+      if (!isNear(i)) continue;
+      nearLeft++;
+      if (levels[i] === STALE) baseLeft++;
     }
   }
 
@@ -672,7 +680,10 @@ export function createBitmap(canvas, renderer, puzzle) {
   function drawCell(i, layers, level) {
     const [x0, y0, x1, y1] = cellRect(i);
     levels[i] = level;
-    if (level === DONE) openLeft--;
+    if (level === DONE) {
+      openLeft--;
+      if (isNear(i)) nearLeft--;
+    }
     return renderer.drawRect(ctx, view, x0, y0, x1, y1, layers);
   }
 
@@ -682,6 +693,8 @@ export function createBitmap(canvas, renderer, puzzle) {
     get view() { return view; },
     /** Layers 1 to 4 are there over the whole near part. */
     get baseDone() { return baseLeft === 0; },
+    /** All layers are. */
+    get nearDone() { return nearLeft === 0; },
     get done() { return openLeft === 0; },
 
     /** Start again on an empty canvas. */
@@ -773,20 +786,22 @@ export function createBitmap(canvas, renderer, puzzle) {
     /**
      * Go on with the redraw.
      * @param {number} budget work, in pieces; the cell in hand is always finished
+     * @param {number} [until] stop at this time too, as performance.now() tells it
      * @returns {number} the work done, 0 when nothing is left
      */
-    step(budget) {
+    step(budget, until = Infinity) {
       let work = 0;
+      const enough = () => work >= budget || (work > 0 && performance.now() >= until);
       const pass = (from, wantNear, layers, to) => {
         for (const i of order) {
-          if (work >= budget) return;
+          if (enough()) return;
           if (levels[i] === from && isNear(i) === wantNear) work += Math.max(1, drawCell(i, layers, to));
         }
       };
       if (baseLeft > 0) {
         const detail = renderer.hasDetail(view);
         for (const i of order) {
-          if (work >= budget || baseLeft === 0) break;
+          if (baseLeft === 0 || enough()) break;
           if (levels[i] !== STALE || !isNear(i)) continue;
           work += Math.max(1, drawCell(i, BASE, detail ? HAS_BASE : DONE));
           baseLeft--;

@@ -74,6 +74,11 @@ img.done-layer { color: transparent; }
 .done-actions .btn-quiet { color: var(--ink); }
 .done-pair .btn[aria-pressed="true"] { background: var(--ink); color: var(--room-1); }
 
+/* A third of the screen: two buttons side by side are narrower than their words, which take a second line. */
+@media (max-width: 480px) {
+  .done-actions .btn:not(.btn-l) { min-width: 0; line-height: 1.15; white-space: normal; text-wrap: balance; }
+}
+
 /* ---- Not there yet ---- */
 .screen-done[data-state="loading"] :is(.done-actions, .done-mix),
 .screen-done[data-blank] :is(.done-head, .done-stats) { visibility: hidden; }

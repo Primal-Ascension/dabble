@@ -13,15 +13,15 @@
  */
 
 /* precache:start (written by tools/make-precache.mjs, do not edit) */
-const VERSION = '4bea00062323';
+const VERSION = 'd7a830f7e3f0';
 const FILES = [
   ['./', '587f26758fa9717151ee0da95e8c5a9dbc90fec22e0f7985e2f8e62bdab35780'],
   ['./css/base.css', '970d5e0942f41c42bf0a260fc1d9eae8fc7f26497b97e90db787d85a3361945d'],
-  ['./css/components.css', 'bbea42caa10080c94207330aa6c013fb150432970a1bd76bced1c557c8a6c4d4'],
-  ['./css/screens/done.css', '769065f0135b8019c014e049dce3b96705cbfcf05fbefa45826182b5d6895f4f'],
-  ['./css/screens/home.css', '61cb01f1f29f5b8072695f668c3ed6d924a929300c449b8e7be4b4a81f37e166'],
-  ['./css/screens/new.css', '9147f9431d7ef1242a079e75aa27461072e6f52f03af9b7150a31c14655bdb4f'],
-  ['./css/screens/paint.css', '88b0121bbad02e5447e479cea4b71d9f471ed63a43d422a801d3a540671f2bfa'],
+  ['./css/components.css', 'e3cf05dbb50fd20f4c4a70dc71dadf22359e7fdec36cc578d340398a9f0f5a99'],
+  ['./css/screens/done.css', 'aec39b15c2a1ab87262e40050e935d5633d8d3fcb72a512eb4ab9feb106e6915'],
+  ['./css/screens/home.css', 'ef7e05d7c8e2374c0d2d2b19de3ad7f9dac7fc9f76bcf5f7185755c6994b2af7'],
+  ['./css/screens/new.css', '83acfc914f3598f20b70e03f50820f80bbc76d952f3dc9f27d61c5f01969b7b0'],
+  ['./css/screens/paint.css', 'f68c9f189a16db061490136a21fb60b17562e1ebbd8173b071fc4cfb236e7ab5'],
   ['./css/tokens.css', '8e43fdc95be7f963fcc979998a1274615f8b501ecc25b870f39bc65492d25217'],
   ['./icons/apple-touch-icon-152.png', '356b3745b8b960f2520449df7232941ae53f164795a170b01da1277526f6d475'],
   ['./icons/apple-touch-icon-167.png', '383d916c3ecc4ccf83bb17414ed631ba71357cfc081d3dc0aaa2fa1de6120424'],
@@ -47,7 +47,7 @@ const FILES = [
   ['./js/engine/seg/merge.js', '75e308b2f14c752599e707c9b0f3a2d171a6b651f483001d1a92522474e12469'],
   ['./js/engine/seg/palette.js', 'f800ba3a8f8d631d55f9d078a292a634cba4b7faa17f8945285073df7823083f'],
   ['./js/engine/seg/smooth.js', 'd5d492d42c0f3b3208409f01fc7468cb8b87cd68d7cf8324cb9191971208de85'],
-  ['./js/engine/seg/space.js', '9d1857ea3fce82263c70bee7f317ab8a09b58e899dfd8269f860ac3382cf7e0a'],
+  ['./js/engine/seg/space.js', '9c60fc9b90857ecf9a70783ce2175aab1649c2983b5018cb7ceb3ef9556a5557'],
   ['./js/engine/segment.js', '04f69d2277647a18ac3f5e752b75c694a979f05293550b379dae80c41667d9cc'],
   ['./js/engine/vec/arcs.js', '869e29bda52ddb97a10c042ee55885a0cc8fdb212d2cd7547b8e6ea441de62bd'],
   ['./js/engine/vec/fit.js', '4773b0df6e9c2e2edf242fd062078fbe7caf453a45a2a0f5b24b71fd9393da3d'],
@@ -68,12 +68,12 @@ const FILES = [
   ['./js/paint/camera.js', '6fc9ba0b4af30c1cc289d62e6bf239d7c0bccd79d4a3935ea9c9c691d04c3e0d'],
   ['./js/paint/export.js', 'eeae49d998e239e942ff29e8f3fc96852f3b24d93d5643382c60b790201f1e8b'],
   ['./js/paint/game.js', '6da44b4fea894bee7bd1c3e9235139f253fc4e5ae1a945e331408304b5bc464d'],
-  ['./js/paint/gestures.js', '75eec3d6a320c6b2cc23aec4dac53838ba60de8eb9b7d2e2302fbd20b8d0666c'],
+  ['./js/paint/gestures.js', '1e25e79cf8dea14e05c98bc90f81975d3d772b9c542a10590ef82d80dfcb26d1'],
   ['./js/paint/puzzle-index.js', 'f80163ff0697d7d6ff425b968be1ebf6ca07953108bb5453698af18115c04513'],
-  ['./js/paint/renderer.js', '114404a429a319e47192c6f6a691351a25b1ece538ca424cd65719a54c097028'],
+  ['./js/paint/renderer.js', 'a848a343c570c0e754228be834f5f111f54f9631927880b2b07ee8ed07fd384f'],
   ['./js/paint/tap-rule.js', '61a87f262650bec45433540e8ae33747823cfda17a36420d490480e3a5962817'],
-  ['./js/paint/view.js', '66fea5f5aa48668c7d3fd158a34488c936e5778f396c9af6d8ea07c8588b9578'],
-  ['./js/pwa.js', '966d7681e22c2118c70732301a83f8dc221ee317e07eb6bd5f1f53651569f34f'],
+  ['./js/paint/view.js', '9ec9d269028d65e66a5e8392953088f001e1d8b2bc40701e87f51a19a2f78c7b'],
+  ['./js/pwa.js', '18e001eec7f3a49193d3b4e9d0930ec2164bc2ff4ff6781707cebbec85408cd6'],
   ['./js/store/db.js', 'b5e9b106e6303a1cb590b5fd97cfbfc03b58390e317b1dc4560ad64e38042a81'],
   ['./js/ui/components.js', '777cd0730256e74db4e9278ca7876e4335e4f3816affc9def6500bf2f564a2fc'],
   ['./js/ui/dom.js', '7c8f2f7a9792e720d29b95e07a8f3322f8a9aae1c6e5846b93c4a72093323d32'],
@@ -84,7 +84,7 @@ const FILES = [
   ['./js/ui/paint-look.js', '69c682043c90d8676ef233b2591e22f3b4fad1a4305f96a13261d779175e2946'],
   ['./js/ui/screens/done.js', '663f9e66876e3909a8958e358bca177a4416c5d35240301a4aad683c1c662dcd'],
   ['./js/ui/screens/home.js', '6f3fcb4f1618343409e603c35a97faf58d3e421ced42064ea9438bdcd518ffe4'],
-  ['./js/ui/screens/new.js', 'cde20286c4742b7fcc3989dce453e21990f686bf662ea254b890b53e831a07ac'],
+  ['./js/ui/screens/new.js', 'b59678e85e7a0380d026fcc2b0a3ca3eecf6bf88e2f2a425e603490577277f3c'],
   ['./js/ui/screens/new/frame-step.js', 'c057e709150ddc2ce796e4fd76a748fc3aa8a2933dbb74f1dc2ab7150c651667'],
   ['./js/ui/screens/new/geometry.js', 'eb3e165ec35c0da89f1f27b6f750032744b5e6be5ce04a04f82391e3296471f2'],
   ['./js/ui/screens/new/job.js', 'fdce2728f23c18c074ac801ae5661b4fe449ce16c99bbecfd9f4f0ccc602afa2'],
@@ -95,22 +95,23 @@ const FILES = [
   ['./js/ui/screens/new/wait-step.js', '1081253c9b89f00a0a199ff4e427e56412a9e3b75ba6d9c2454002ad0da4f0fa'],
   ['./js/ui/screens/new/waiting.js', 'f797cd953a63baa16401eb0bb4c33e7651439cff4c67a05c117633964b3f301a'],
   ['./js/ui/screens/new/words.js', '535369388770594549925c56f76dcb93d9ce4fa218d6236ba95b37663a722923'],
-  ['./js/ui/screens/paint.js', '9715fc32b99ca2086a985819fd377f2e745c42297c56a13bce1262443d3e3954'],
+  ['./js/ui/screens/paint.js', 'cb57937c671ed039061fc938b9954f4198b62691dd05170ad9669f909c35dfae'],
   ['./js/ui/screens/paint/finder.js', 'ca545fbec37b00f973d7d733be1161dac6815942ff64770f56a0003217a8c0ff'],
-  ['./js/ui/screens/paint/keeper.js', '99a2e4c49725a1fe2c1424d4610a4c0a968b09a0d467a4206e96a0613c40350c'],
+  ['./js/ui/screens/paint/keeper.js', 'ba6f50510d2c6136c685c22d48be247521a0f265221fd506388b0beb73af7067'],
   ['./js/ui/screens/paint/palette.js', 'ff6b809a8bfcc6f90cfa17bc6a3a05044f02dc8dfb695e29a764c034d03b1413'],
   ['./js/ui/screens/paint/shelf.js', 'a142a3378488e472174c8a11911df69f7c1fa257ad973f0dd22f99b6e5274814'],
+  ['./js/ui/screens/paint/speed.js', '226304e68f75ed31ec7b3a0c1812895a4378931749bc44dc047b00ecb972fe7a'],
   ['./js/ui/screens/paint/topbar.js', '540d676577dd0ed71c99a7bca19cdda9b7bb79393fcc4cf12a3458ab3c5beb54'],
   ['./js/ui/screens/paint/waiting.js', 'c810389cf8dee49a5b0c46c696d79112f9a982445ed1c2312ac66ac3981723a5'],
   ['./js/ui/screens/paint/wrong.js', 'e3deddc6bc25b5a74a133ea7424fe7ef6eaa417e03d4e8790bf9b4c77c685810'],
-  ['./js/ui/screens/settings.js', '84eec2d3c9d184df540a8e499040d9e9d4cda51e8b79774c603bfc35c924d43f'],
+  ['./js/ui/screens/settings.js', '94ff513bd4d4d68843f8306c7868500b67c50bd760d3dcaf22502414b1ef3b93'],
   ['./js/ui/shell/gate.js', '32f5063a2ee98319fda4fa03df262ec969763ffa6fc48e55255285b5cfc8fcc1'],
   ['./js/ui/shell/lifecycle.js', '4755607acb20673ff3871ce0cfd27e84d98a9f7c8e36d2c20bacc65e92de839e'],
   ['./js/ui/shell/nav.js', '61a24ef35467bdd4465b7adb90e4da433f8ebea624864d63689edf98cdfb0ec9'],
   ['./js/ui/shell/page-guards.js', '3f7f4f84f43ea74df7eb7b60d45cf9d8d2775cf217c7a0aeb37e0291aabf50e4'],
   ['./js/ui/shell/routes.js', 'ab8134b4695f7fe25901c070631566bda86a3b92310863377ac9c0a415bc2f48'],
   ['./js/ui/shell/saver.js', '7a6786456fc765a798764a256320a7b43dcaa8a5ef3e0448f3d2bf313e191234'],
-  ['./js/ui/strings.js', 'fa113ffed3595989b05767679068f37bace4cb316ce954dd48a6a92a74670429'],
+  ['./js/ui/strings.js', '15f595990dd4054afcf8890dda2a720e868eb7e2b90292f69cc807886f000945'],
   ['./js/ui/unsaved.js', 'dd4ac04e7aea72e2da58944cd94ee1c26945f18e0ecd4ea82a27050197bd3eec'],
   ['./manifest.webmanifest', '0ba627ad68618f76999f4b8227e0851bad242d461d65ac7f7f80c1990283e354'],
 ];
@@ -171,9 +172,9 @@ async function fetchFile(url, hash) {
   }
 }
 
-/** All files on the list, by address. The first one that fails ends it, and no more are asked for. */
-async function fetchAll() {
-  const left = [...LISTED];
+/** These files of the list, by address. The first one that fails ends it, and no more are asked for. */
+async function fetchAll(entries) {
+  const left = [...entries];
   const responses = new Map();
   const next = async () => {
     while (left.length) {
@@ -190,12 +191,11 @@ async function fetchAll() {
   return responses;
 }
 
-/** All files or none. */
-async function install() {
+/** Stores all of them or none. */
+async function keep(responses) {
   // After a return to an earlier version this can be the cache in use: then a failure leaves it be.
   const isNew = !(await caches.has(CACHE));
   try {
-    const responses = await fetchAll();
     const cache = await caches.open(CACHE);
     await Promise.all([...responses].map(([url, response]) => cache.put(url, response)));
   } catch (error) {
@@ -204,8 +204,47 @@ async function install() {
   }
 }
 
+async function install() {
+  await keep(await fetchAll(LISTED));
+}
+
+/** What is on the list and not in the cache. Asking does not make the cache. */
+async function lost() {
+  if (!(await caches.has(CACHE))) return [...LISTED];
+  const stored = new Set((await (await caches.open(CACHE)).keys()).map((request) => request.url));
+  return [...LISTED].filter(([url]) => !stored.has(url));
+}
+
+/**
+ * Whether the whole list is in the cache, after an attempt to mend it. The browser may clear a cache
+ * and leave the worker in charge; this script does not change then, so no install would come to help.
+ */
+async function isWhole() {
+  try {
+    const entries = await lost();
+    if (!entries.length) return true;
+    await keep(await fetchAll(entries));
+    return !(await lost()).length;
+  } catch (error) {
+    // No network, or the host already has another version, which will install by itself.
+    console.info('The offline copy is not complete.', error);
+    return false;
+  }
+}
+
+/** One mending at a time, however many windows ask. */
+let checking = null;
+async function tell(port) {
+  if (!checking) checking = isWhole().finally(() => { checking = null; });
+  port.postMessage(await checking);
+}
+
 /**
  * Deletes the caches of earlier versions, then takes over open pages that have no worker yet.
+ *
+ * While yet another version is installing or waiting, every cache stays: one of them is that version's,
+ * and its worker would never fetch its files again. It clears up itself when its turn comes. The names
+ * are read first, so a version that starts after the look at the registration has no cache among them.
  *
  * Why claim: on the very first visit the page loads its samples and its engine later, when they are
  * first used. Claimed, it gets them from the cache, so the app works offline from that moment and
@@ -214,14 +253,16 @@ async function install() {
  */
 async function activate() {
   const names = await caches.keys();
-  await Promise.all(names.filter((name) => name.startsWith(FAMILY) && name !== CACHE).map((name) => caches.delete(name)));
+  const { installing, waiting } = self.registration;
+  if (!installing && !waiting) {
+    await Promise.all(names.filter((name) => name.startsWith(FAMILY) && name !== CACHE).map((name) => caches.delete(name)));
+  }
   await self.clients.claim();
 }
 
 async function answer(url, request) {
-  const cache = await caches.open(CACHE);
-  // Hosts add Vary headers; there is only one kind of each file.
-  const stored = await cache.match(url, { ignoreVary: true });
+  // Hosts add Vary headers; there is only one kind of each file. Not `open`: it would make a lost cache anew, empty.
+  const stored = await caches.match(url, { cacheName: CACHE, ignoreVary: true });
   return stored || fetch(request);
 }
 
@@ -231,6 +272,7 @@ self.addEventListener('activate', (event) => event.waitUntil(activate()));
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'activate') event.waitUntil(self.skipWaiting());
+  if (event.data && event.data.type === 'check' && event.ports[0]) event.waitUntil(tell(event.ports[0]));
 });
 
 self.addEventListener('fetch', (event) => {

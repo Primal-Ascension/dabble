@@ -90,6 +90,9 @@ export function openSettings(ctx, { count, nearlyFull, onTidy, onInstall, before
 
   const isOn = () => settings.get('sound', true) !== false;
   const sound = switchControl({ label: t('settings.sound'), on: isOn(), testid: 'settings-sound', sound: 'none', onTap: flip });
+  const showsSpeed = () => settings.get('speed', false) === true;
+  const speed = switchControl({
+    label: t('settings.speed'), on: showsSpeed(), testid: 'settings-speed', onTap: () => settings.set('speed', !showsSpeed()) });
   const howMany = h('p', { class: 'settings-count', testid: 'settings-count' });
   const low = h('div', { class: 'settings-low', hidden: true },
     h('p', null, t('common.storageLow')),
@@ -108,6 +111,7 @@ export function openSettings(ctx, { count, nearlyFull, onTidy, onInstall, before
     h('div', { class: 'settings-lines' },
       offline,
       h('p', { class: 'settings-line', testid: 'settings-privacy' }, icon('lock'), h('span', null, t('settings.privacy')))),
+    row({ text: t('settings.speed'), note: t('settings.speedNote'), control: speed }),
     deleteAll,
     h('p', { class: 'settings-version num', testid: 'settings-version' }, t('settings.version', { version: ctx.config.APP_VERSION })));
 
@@ -126,11 +130,11 @@ export function openSettings(ctx, { count, nearlyFull, onTidy, onInstall, before
     low.hidden = !nearlyFull();
   }
 
-  /** Works offline only with a service worker in charge; on a first visit that comes a moment later. */
-  function refreshOffline() {
-    const inCharge = Boolean(navigator.serviceWorker && navigator.serviceWorker.controller);
-    offline.hidden = !isTestCopy() && !inCharge;
+  /** Said only when the worker in charge has just confirmed that every file is stored (js/pwa.js). */
+  async function refreshOffline() {
     offlineText.textContent = isTestCopy() ? `${t('settings.online')} ${t('home.testCopy')}` : t('settings.offline');
+    offline.hidden = !isTestCopy();
+    if (!isTestCopy()) offline.hidden = !(await ctx.update.offline());
   }
 
   async function askDeleteAll() {
@@ -176,7 +180,10 @@ export function openSettings(ctx, { count, nearlyFull, onTidy, onInstall, before
 
   const worker = isTestCopy() ? null : navigator.serviceWorker;
   if (worker) worker.addEventListener('controllerchange', refreshOffline);
-  const stopSettings = settings.onChange((key) => { if (key === 'sound') setSwitch(sound, isOn()); });
+  const stopSettings = settings.onChange((key) => {
+    if (key === 'sound') setSwitch(sound, isOn());
+    if (key === 'speed') setSwitch(speed, showsSpeed());
+  });
   refresh();
   refreshOffline();
 

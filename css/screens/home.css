@@ -105,10 +105,11 @@
   .home-gallery, .home-ghosts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* A third of the screen: side by side the photo buttons are narrower than their words. */
+/* A third of the screen: beside its icon each photo button is narrower than its words. So they stand under it:
+   one button above the other would take its height from the wall. */
 @media (max-width: 480px) {
-  .home-photo { flex-direction: column; }
-  .home-photo .btn { flex: none; }
+  .home-photo .btn { flex-direction: column; gap: 3px; padding: 0 8px; border-radius: 24px; font-size: var(--t-s); }
+  .home-photo .btn .icon { width: 24px; height: 24px; }
 }
 
 /* ---- Settings ---- */

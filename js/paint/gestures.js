@@ -658,6 +658,12 @@ export function attachGestures(el, camera, handlers, opts = {}) {
     isBusy() {
       return id1 !== NONE || motion !== STILL || wheelTimer !== 0;
     },
+    /** True while a finger is on the picture and does not paint: it may move the camera at any moment. */
+    isHolding() { return id1 !== NONE && mode !== PAINT; },
+    /** True from the first pan or pinch of a touch on, also before the camera has moved. */
+    isDragging() { return mode === PAN || mode === PINCH; },
+    /** True while the camera moves by itself, also before the first onChange of that movement. */
+    isCoasting() { return motion !== STILL; },
     /** Remove every listener, timer and frame. No handler is called afterwards. */
     destroy() {
       destroyed = true;

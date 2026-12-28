@@ -19,6 +19,10 @@ const APPLY_TIMEOUT_MS = 10000;
  * @property {() => Promise<void>} apply saves, switches to the new version and reloads the page.
  *   Does nothing when none is ready. Rejects, with the old version still running, when saving fails
  *   or the new version does not answer; it may then be called again
+ * @property {() => Promise<boolean>} offline asks the worker in charge of this page whether every file of
+ *   the app is stored on the iPad now; nothing else is a reason to say that the app works without the
+ *   internet. It fetches first what is missing, so the answer can take a while. False when there is no
+ *   worker in charge or it is replaced meanwhile. Never rejects
  * @property {(fn: () => void) => (() => void)} onChange called when `ready` or `reason` changes;
  *   returns the function that stops it
  */
@@ -47,6 +51,7 @@ export function createUpdate({
     get ready() { return state.ready; },
     get reason() { return state.reason; },
     apply: async () => {},
+    offline: async () => false,
     onChange(fn) {
       listeners.add(fn);
       return () => { listeners.delete(fn); };
@@ -72,6 +77,21 @@ export function createUpdate({
   if (!('serviceWorker' in navigator)) return without('unsupported', 'this browser has no service workers.');
 
   const container = navigator.serviceWorker;
+
+  update.offline = () => new Promise((resolve) => {
+    const worker = container.controller;
+    if (!worker) { resolve(false); return; }
+    const { port1, port2 } = new MessageChannel();
+    const finish = (whole) => {
+      port1.close();
+      container.removeEventListener('controllerchange', replaced);
+      resolve(whole);
+    };
+    const replaced = () => finish(false);
+    container.addEventListener('controllerchange', replaced);
+    port1.onmessage = (event) => finish(event.data === true);
+    try { worker.postMessage({ type: 'check' }, [port2]); } catch { finish(false); }
+  });
 
   // ---- Looking for a new version ----
 
@@ -111,6 +131,7 @@ export function createUpdate({
   /** An iPad app is resumed far more often than it is opened, so opening alone would not be enough. */
   async function check() {
     if (document.visibilityState !== 'visible') return;
+    update.offline(); // mends the copy, if any of it was lost
     // A first install that failed leaves nothing to update: start again.
     const alive = registration && (registration.installing || registration.waiting || registration.active);
     if (!alive) return register();
@@ -140,7 +161,7 @@ export function createUpdate({
     controlled = Boolean(container.controller);
     if (applying) return reloadOnce();
     if (!wasControlled) return look();
-    // Another window of the app asked for the new version. This page's files are gone from the
+    // Another window of the app asked for the new version. This page's files may be gone from the
     // cache, so it has to follow, after saving.
     try { await flush(); } catch { /* the page cannot stay on the old version either way */ }
     reloadOnce();
@@ -176,7 +197,8 @@ export function createUpdate({
 
   document.addEventListener('visibilitychange', check);
   // After the page's own files: the worker fetches them all again, and the first screen goes first.
-  if (document.readyState === 'complete') register();
-  else window.addEventListener('load', register, { once: true });
+  const start = () => { register(); update.offline(); };
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
   return update;
 }

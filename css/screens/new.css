@@ -173,7 +173,9 @@
   .frame-tools { flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .frame-tools .btn { padding: 0 18px; }
   .frame-help { min-height: 2.8em; text-align: center; }
-
+}
+/* Also in a landscape window that is too narrow for five cards side by side (components.css). */
+@media (orientation: portrait), (max-width: 1023px) {
   .step-level { display: flex; flex-direction: column; gap: 16px; }
   .level-words { position: static; width: auto; padding-left: 66px; }
   .level-words h1 { font-size: 40px; line-height: 48px; }
